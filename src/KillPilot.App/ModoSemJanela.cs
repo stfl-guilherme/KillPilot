@@ -15,7 +15,9 @@ namespace KillPilot.App;
 /// </summary>
 internal static class ModoSemJanela
 {
+#if DEBUG
     public const string ArgumentoPoc = "--poc";
+#endif
     public const string ArgumentoSaida = "--saida";
 
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };

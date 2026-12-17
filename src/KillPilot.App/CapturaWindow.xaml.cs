@@ -16,8 +16,6 @@ namespace KillPilot.App;
 /// </summary>
 public sealed partial class CapturaWindow : Window
 {
-    public const string Argumento = "--captura";
-
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 
     public CapturaWindow(string nome, string? tema, string? saida)

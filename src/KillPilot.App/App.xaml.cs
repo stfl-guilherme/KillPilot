@@ -56,7 +56,7 @@ public partial class App : Application
 
 #if DEBUG
         // Modo de captura de tela: só na build Debug (a Release distribuída não o tem).
-        var linhaDeCaptura = Array.FindIndex(linha, a => string.Equals(a, CapturaWindow.Argumento, StringComparison.OrdinalIgnoreCase));
+        var linhaDeCaptura = Array.FindIndex(linha, a => string.Equals(a, "--captura", StringComparison.OrdinalIgnoreCase));
         if (linhaDeCaptura >= 0 && linhaDeCaptura + 1 < linha.Length)
         {
             string? Valor(string nome) { var i = Array.FindIndex(linha, a => string.Equals(a, nome, StringComparison.OrdinalIgnoreCase)); return i >= 0 && i + 1 < linha.Length ? linha[i + 1] : null; }

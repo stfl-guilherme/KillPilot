@@ -42,6 +42,15 @@ dotnet publish (Join-Path $raiz 'src\KillPilot.App\KillPilot.App.csproj') `
     -o $pastaApp
 if ($LASTEXITCODE -ne 0) { throw 'O publish do app falhou.' }
 
+# Guarda: a Release distribuída NÃO pode ter os modos de verificação (--poc, --captura) nem o escopo de teste.
+$dllRelease = [IO.File]::ReadAllBytes((Join-Path $pastaApp 'KillPilot.App.dll'))
+foreach ($desloc in 0, 1) {
+    $texto = [Text.Encoding]::Unicode.GetString($dllRelease, $desloc, $dllRelease.Length - 2)
+    foreach ($proibido in '--poc', '--captura') {
+        if ($texto.Contains($proibido)) { throw "A build Release contém '$proibido': esses modos só podem existir na build Debug." }
+    }
+}
+
 # Build Debug do app, SÓ para o scripts\host\verificar-host.ps1 (tem --poc). Fica fora do zip da release.
 $pastaDebug = Join-Path $raiz 'artifacts\ferramentas-debug\app'
 if (Test-Path (Split-Path $pastaDebug)) { Remove-Item (Split-Path $pastaDebug) -Recurse -Force }
