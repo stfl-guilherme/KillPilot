@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>KillPilot — Mapa de discos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.kl{--mica:#F3F3F3;--layer:#F9F9F9;--card:#FFFFFF;--panel:#FCFCFC;--info:#F6F6F6;--fg:#1B1B1B;--fg2:#616161;--fg3:#8A8A8A;--fg3b:#5C5C5C;--acc:#4B4FCF;--onacc:#FFFFFF;--recbg:#E9EAF9;--recfg:#3A3DB0;--ok:#0F7B0F;--okbg:#DFF6DD;--warn:#9D5D00;--warnbg:#FFF4CE;--bad:#C42B1C;--badbg:#FDE7E9;--tilebg:#E6E6EC;--tilefg:#3D3D45;--winstroke:#C8C8C8;--ink:0,0,0}
+.kd{--mica:#202020;--layer:#272727;--card:#2B2B2B;--panel:#2C2C2C;--info:#323232;--fg:#FFFFFF;--fg2:#CFCFCF;--fg3:#9A9A9A;--fg3b:#CFCFCF;--acc:#A9ABFF;--onacc:#16173D;--recbg:#3F404D;--recfg:#A9ABFF;--ok:#6CCB5F;--okbg:#393D1B;--warn:#FCE100;--warnbg:#433519;--bad:#FF99A4;--badbg:#442726;--tilebg:#3D3D45;--tilefg:#E6E6EC;--winstroke:#3A3A3A;--ink:255,255,255}
+.k-card{background:var(--card);border:1px solid rgba(var(--ink),.0578);border-radius:8px}
+.k-btn{height:32px;box-sizing:border-box;border-radius:4px;border:1px solid rgba(var(--ink),.0578);border-bottom-color:rgba(var(--ink),.1622);background:var(--card);color:var(--fg);font:inherit;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap;cursor:pointer}
+.k-acc{background:var(--acc);color:var(--onacc);border-color:rgba(255,255,255,.08)}.k-sub{background:transparent;border-color:transparent}.k-dis{background:rgba(var(--ink),.0373);color:var(--fg3);border-color:transparent}.k-red{color:var(--bad)}
+.k-cap{font-size:12px;line-height:16px;color:var(--fg2)}.k-bs{font-weight:600}.k-link{color:var(--acc);text-decoration:none}
+.k-h1{margin:0;font-size:28px;line-height:36px;font-weight:600}.k-h2{margin:0;font-size:20px;line-height:28px;font-weight:600}.k-h3{margin:0;font-size:14px;line-height:20px;font-weight:600}
+.k-badge{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:4px;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;flex:none}
+.k-ok{color:var(--ok);background:var(--okbg)}.k-warn{color:var(--warn);background:var(--warnbg)}.k-bad{color:var(--bad);background:var(--badbg)}.k-rec{color:var(--recfg);background:var(--recbg)}.k-neu{color:var(--fg);background:rgba(var(--ink),.06)}
+.k-cb{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;box-sizing:border-box;border-radius:4px;border:1px solid rgba(var(--ink),.6063);background:rgba(var(--ink),.024);color:var(--onacc);flex:none}.k-cb.k-on{background:var(--acc);border-color:var(--acc)}
+.k-tile{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:4px;font-size:12px;font-weight:600;background:var(--tilebg);color:var(--tilefg);flex:none}
+.k-mono{font-family:'Cascadia Mono',Consolas,monospace;font-size:12px;line-height:16px}
+.k-bar{height:4px;border-radius:2px;background:rgba(var(--ink),.10);overflow:hidden}.k-bar>span{display:block;height:4px;border-radius:2px;background:var(--acc)}
+.k-info{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-radius:8px;border:1px solid rgba(var(--ink),.0578);background:var(--info)}
+.k-tg{display:inline-block;width:40px;height:20px;box-sizing:border-box;border-radius:10px;border:1px solid rgba(var(--ink),.6063);background:rgba(var(--ink),.024);position:relative;flex:none}.k-tg::after{content:'';position:absolute;left:4px;top:4px;width:10px;height:10px;border-radius:5px;background:var(--fg3b)}.k-tg.k-on{background:var(--acc);border-color:var(--acc)}.k-tg.k-on::after{left:23px;top:3px;width:12px;height:12px;border-radius:6px;background:var(--card)}
+.k-smoke{position:absolute;inset:0;background:rgba(0,0,0,.3)}
+.k-dlg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--card);border-radius:8px;border:1px solid rgba(var(--ink),.1);box-shadow:0 32px 64px rgba(0,0,0,.28),0 2px 21px rgba(0,0,0,.22);overflow:hidden;color:var(--fg)}
+.k-foot{background:var(--mica);border-top:1px solid rgba(var(--ink),.0578);padding:24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.k-row{height:40px;display:flex;align-items:center;gap:12px;padding:0 12px;border-bottom:1px solid rgba(var(--ink),.04)}
+.k-sk{background:rgba(var(--ink),.07);border-radius:4px}
+.k-hatch{background-image:repeating-linear-gradient(135deg,rgba(157,93,0,.6) 0 2px,transparent 2px 7px)}
+.m{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;font-size:14px;line-height:20px}
+.m th{height:36px;padding:0 12px;text-align:left;font-weight:400;font-size:12px;color:var(--fg2);border-bottom:1px solid rgba(var(--ink),.08)}
+.m td{height:40px;padding:0 12px;border-bottom:1px solid rgba(var(--ink),.04);white-space:nowrap}
+.m tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div class="{{th}}" style="width: 1280px; height: 800px; box-sizing: border-box; overflow: hidden; position: relative; border-radius: 8px; border: 1px solid var(--winstroke); background: var(--mica); color: var(--fg); font-family: 'Segoe UI Variable Text','Segoe UI Variable','Segoe UI',system-ui,sans-serif; font-size: 14px; line-height: 20px; display: flex; flex-direction: column">
+<div style="height: 48px; flex: none; display: flex; align-items: center; padding-left: 16px; gap: 12px">
+<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.8 7.6h8.4l-.75 6.9a1 1 0 0 1-1 .9H5.55a1 1 0 0 1-1-.9z" fill="#4B4FCF" stroke="#23245C" stroke-width=".75"/><rect x="2.5" y="5.5" width="11" height="2.5" rx="1.25" fill="#6E71EC" stroke="#23245C" stroke-width=".75"/><path d="M3.2 3.5h9.6" stroke="#3B1E0C"/><circle cx="5.8" cy="3.4" r="2" fill="#34344A" stroke="#D4D4DC"/><circle cx="10.2" cy="3.4" r="2" fill="#34344A" stroke="#D4D4DC"/></svg>
+<span style="font-size: 12px; line-height: 16px; flex: 1">KillPilot</span>
+<div style="display: flex; align-self: flex-start"><span style="width: 46px; height: 32px; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M0 5h10" stroke="currentColor"/></svg></span><span style="width: 46px; height: 32px; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><rect x=".5" y=".5" width="9" height="9" rx="1.5" fill="none" stroke="currentColor"/></svg></span><span style="width: 46px; height: 32px; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M.5.5l9 9M9.5.5l-9 9" stroke="currentColor"/></svg></span></div>
+</div>
+<div style="flex: 1; min-height: 0; display: flex">
+<dc-import name="Nav" dark="{{dark}}" active="mapa" h="{{ 750 }}" hint-size="240px,750px"></dc-import>
+<main style="flex: 1; min-width: 0; background: var(--layer); border-top: 1px solid rgba(var(--ink),0.0578); border-left: 1px solid rgba(var(--ink),0.0578); border-top-left-radius: 8px; padding: 28px 24px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; overflow: hidden">
+<header style="display: flex; align-items: flex-end; gap: 16px">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 4px"><h1 class="k-h1">Mapa de discos</h1><p class="k-cap" style="margin: 0; font-size: 14px; line-height: 20px">{{subtitle}}</p></div>
+<sc-if value="{{notScanning}}" hint-placeholder-val="{{ true }}"><button type="button" class="k-btn"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M13.2 8a5.2 5.2 0 1 1-1.5-3.7M13.5 2.5V5H11"/></svg>Varrer de novo</button></sc-if>
+</header>
+
+<sc-if value="{{isResumo}}" hint-placeholder-val="{{ true }}">
+<div role="radiogroup" aria-label="Unidade" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+<sc-for list="{{drives}}" as="d" hint-placeholder-count="3">
+<button type="button" role="radio" aria-checked="{{d.checked}}" class="k-card" style="font: inherit; color: inherit; text-align: left; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; border: {{d.border}}; cursor: pointer">
+<span style="display: flex; justify-content: space-between"><strong class="k-bs">{{d.name}}</strong><span class="k-cap">{{d.info}}</span></span>
+<span style="display: block; height: 8px; border-radius: 4px; background: rgba(var(--ink),0.1); overflow: hidden"><span style="display: block; width: {{d.pct}}; height: 8px; border-radius: 4px; background: {{d.color}}"></span></span>
+</button>
+</sc-for>
+</div>
+<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px">
+<section class="k-card" aria-label="Uso de C: por categoria" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 16px">
+<div style="position: relative; width: 260px; height: 260px">
+<svg viewBox="0 0 260 260" width="260" height="260" role="img" aria-label="Gráfico de rosca do uso de C: por categoria">
+<sc-for list="{{segs}}" as="s" hint-placeholder-count="7"><circle cx="130" cy="130" r="100" fill="none" stroke="{{s.color}}" stroke-width="40" stroke-dasharray="{{s.dash}}" stroke-dashoffset="{{s.offset}}" transform="rotate(-90 130 130)"></circle></sc-for>
+</svg>
+<div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center"><strong style="font-size: 28px; line-height: 36px; font-weight: 600">412 GB</strong><span class="k-cap">usados em C:</span></div>
+</div>
+<span class="k-cap" style="text-align: center">Temporários e Lixeira, marcados como Recuperável, somam 13,3 GB.</span>
+</section>
+<section class="k-card" aria-label="Categorias" style="overflow: hidden; display: flex; flex-direction: column">
+<table class="m">
+<thead><tr><th scope="col" style="width: 52%">Categoria</th><th scope="col" style="width: 22%; text-align: right">Tamanho</th><th scope="col" style="width: 26%">Parte do usado</th></tr></thead>
+<tbody>
+<tr><td><div style="display: flex; align-items: center; gap: 10px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #C2569B"></span>Jogos</div></td><td style="text-align: right">118 GB</td><td><div style="display: flex; align-items: center; gap: 8px"><span class="k-bar" style="flex: 1"><span style="width: 29%; background: #C2569B"></span></span><span class="k-cap">29%</span></div></td></tr>
+<tr><td><div style="display: flex; align-items: center; gap: 10px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #3B8BD4"></span>Usuário</div></td><td style="text-align: right">104 GB</td><td><div style="display: flex; align-items: center; gap: 8px"><span class="k-bar" style="flex: 1"><span style="width: 25%; background: #3B8BD4"></span></span><span class="k-cap">25%</span></div></td></tr>
+<tr><td><div style="display: flex; align-items: center; gap: 10px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #2AA5C0"></span>Programas</div></td><td style="text-align: right">96,0 GB</td><td><div style="display: flex; align-items: center; gap: 8px"><span class="k-bar" style="flex: 1"><span style="width: 23%; background: #2AA5C0"></span></span><span class="k-cap">23%</span></div></td></tr>
+<tr><td><div style="display: flex; align-items: center; gap: 10px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #6F737B"></span>Outros</div></td><td style="text-align: right">42,7 GB</td><td><div style="display: flex; align-items: center; gap: 8px"><span class="k-bar" style="flex: 1"><span style="width: 10%; background: #6F737B"></span></span><span class="k-cap">10%</span></div></td></tr>
+<tr><td><div style="display: flex; align-items: center; gap: 10px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #5E6E96"></span>Windows</div></td><td style="text-align: right">38,0 GB</td><td><div style="display: flex; align-items: center; gap: 8px"><span class="k-bar" style="flex: 1"><span style="width: 9%; background: #5E6E96"></span></span><span class="k-cap">9%</span></div></td></tr>
+<tr><td style="background: rgba(75,79,207,0.05)"><div style="display: flex; align-items: center; gap: 10px"><span class="k-hatch" style="width: 12px; height: 12px; border-radius: 3px; background-color: #8A7552"></span>Temporários<span class="k-badge k-rec"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 3v3h3"/></svg>Recuperável</span></div></td><td style="text-align: right; background: rgba(75,79,207,0.05)">9,2 GB</td><td style="background: rgba(75,79,207,0.05)"><div style="display: flex; align-items: center; gap: 8px"><span class="k-bar" style="flex: 1"><span style="width: 2%; background: #8A7552"></span></span><span class="k-cap">2%</span></div></td></tr>
+<tr><td style="background: rgba(75,79,207,0.05)"><div style="display: flex; align-items: center; gap: 10px"><span class="k-hatch" style="width: 12px; height: 12px; border-radius: 3px; background-color: #B39B72"></span>Lixeira<span class="k-badge k-rec"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 3v3h3"/></svg>Recuperável</span></div></td><td style="text-align: right; background: rgba(75,79,207,0.05)">4,1 GB</td><td style="background: rgba(75,79,207,0.05)"><div style="display: flex; align-items: center; gap: 8px"><span class="k-bar" style="flex: 1"><span style="width: 1%; background: #B39B72"></span></span><span class="k-cap">1%</span></div></td></tr>
+</tbody>
+</table>
+<span style="flex: 1"></span>
+<div style="display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-top: 1px solid rgba(var(--ink),0.06)"><span class="k-cap" style="flex: 1">13,3 GB podem ser liberados sem desinstalar nada.</span><button type="button" class="k-btn">Limpar recuperáveis</button><a href="Mapa-Treemap.dc.html" class="k-btn k-acc"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M2.5 2.5h11v11h-11zM8.5 2.5v11M8.5 7.5h5M2.5 9.5h6"/></svg>Abrir mapa de C:</a></div>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{isTree}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{notScanning}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 12px">
+<nav aria-label="Trilha" style="flex: 1; display: flex; align-items: center; gap: 4px; font-size: 20px; line-height: 28px">
+<sc-for list="{{crumbs}}" as="c" hint-placeholder-count="5"><a href="#" style="color: {{c.color}}; text-decoration: none; font-weight: {{c.w}}">{{c.label}}</a><sc-if value="{{c.sep}}" hint-placeholder-val="{{ true }}"><span style="color: var(--fg2)"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M6 3.5L10.5 8 6 12.5"/></svg></span></sc-if></sc-for>
+</nav>
+<div role="radiogroup" aria-label="Visualização" style="display: inline-flex; padding: 2px; gap: 2px; border-radius: 6px; background: rgba(var(--ink),0.024); border: 1px solid rgba(var(--ink),0.0578)">
+<button type="button" role="radio" aria-checked="true" style="position: relative; height: 28px; padding: 0 12px; border-radius: 4px; border: 1px solid rgba(var(--ink),0.0578); background: var(--card); font: inherit; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; color: var(--fg)"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M2.5 2.5h11v11h-11zM8.5 2.5v11M8.5 7.5h5M2.5 9.5h6"/></svg>Treemap<span style="position: absolute; left: 50%; bottom: 2px; width: 16px; height: 3px; margin-left: -8px; border-radius: 2px; background: var(--acc)"></span></button>
+<button type="button" role="radio" aria-checked="false" style="height: 28px; padding: 0 12px; border-radius: 4px; border: 1px solid transparent; background: transparent; font: inherit; display: inline-flex; align-items: center; gap: 6px; color: var(--fg)"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M8 2.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11zM8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>Sunburst</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{isScanning}}" hint-placeholder-val="{{ false }}">
+<div class="k-card" role="status" style="padding: 12px 16px; display: flex; align-items: center; gap: 16px">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between"><strong class="k-bs">Varrendo C:… 61%</strong><span class="k-cap">1.204.332 arquivos · 251 GB lidos · cerca de 1 min</span></div>
+<div class="k-bar"><span style="width: 61%"></span></div>
+<span class="k-mono" style="color: var(--fg2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">C:\Users\usuario\AppData\Local\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState</span>
+</div>
+<button type="button" class="k-btn"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5.5 3.5v9M10.5 3.5v9"/></svg>Pausar</button><button type="button" class="k-btn">Cancelar</button>
+</div>
+</sc-if>
+<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 10px; min-width: 0">
+<section class="k-card" aria-label="Treemap" style="flex: 1; min-height: 0; position: relative; overflow: hidden">
+<sc-for list="{{tiles}}" as="r" hint-placeholder-count="14">
+<div class="{{r.cls}}" title="{{r.title}}" style="position: absolute; left: {{r.l}}; top: {{r.t}}; width: {{r.w}}; height: {{r.h}}; box-sizing: border-box; border-radius: 4px; background-color: {{r.color}}; box-shadow: {{r.ring}}; padding: 6px">
+<sc-if value="{{r.label}}" hint-placeholder-val="{{ true }}"><span style="display: inline-flex; flex-direction: column; max-width: 100%; box-sizing: border-box; padding: 2px 6px; border-radius: 4px; background: rgba(0,0,0,0.58); color: #fff; font-size: 12px; line-height: 16px; overflow: hidden"><strong style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.name}}</strong><span>{{r.size}}</span></span></sc-if>
+</div>
+</sc-for>
+<sc-if value="{{showMenu}}" hint-placeholder-val="{{ false }}">
+<div role="menu" aria-label="Docker" style="position: absolute; left: {{menuL}}; top: {{menuT}}; width: 260px; padding: 4px; box-sizing: border-box; background: var(--layer); border: 1px solid rgba(var(--ink),0.1); border-radius: 8px; box-shadow: 0 8px 16px rgba(0,0,0,0.14)">
+<div style="padding: 6px 12px 8px; border-bottom: 1px solid rgba(var(--ink),0.06); margin-bottom: 4px"><strong class="k-bs">Docker</strong><div class="k-cap">31,6 GB · pasta do Docker Desktop</div></div>
+<button type="button" role="menuitem" style="width: 100%; height: 36px; border: 0; border-radius: 4px; background: rgba(var(--ink),0.0373); font: inherit; color: var(--fg); display: flex; align-items: center; gap: 12px; padding: 0 12px"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M1.8 4.2a1 1 0 0 1 1-1h3.4l1.4 1.6h5.6a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1H2.8a1 1 0 0 1-1-1z"/></svg>Abrir no Explorer</button>
+<button type="button" role="menuitem" style="width: 100%; height: 36px; border: 0; border-radius: 4px; background: transparent; font: inherit; color: var(--fg); display: flex; align-items: center; gap: 12px; padding: 0 12px"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M2.5 4.5h11M6 4.5V3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5M3.8 4.5l.7 9a1 1 0 0 0 1 .9h5a1 1 0 0 0 1-.9l.7-9"/></svg>Desinstalar este programa</button>
+<button type="button" role="menuitem" aria-disabled="true" style="width: 100%; min-height: 36px; border: 0; border-radius: 4px; background: transparent; font: inherit; color: var(--fg3); display: flex; align-items: flex-start; gap: 12px; padding: 8px 12px; text-align: left"><span style="padding-top: 2px"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 4l8 8M12 4l-8 8"/></svg></span><span style="display: flex; flex-direction: column">Mover para a Lixeira<span style="font-size: 12px; line-height: 16px">Programa instalado: use Desinstalar</span></span></button>
+</div>
+</sc-if>
+</section>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 12px; line-height: 16px">
+<sc-for list="{{legend}}" as="g" hint-placeholder-count="6"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 2px; background: {{g.c}}"></span>{{g.n}}</span></sc-for>
+<span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 14px; height: 10px; border-radius: 2px; background: #3B8BD4; box-shadow: inset 0 0 0 1px #fff, inset 0 0 0 2px var(--acc)"></span>Programa instalado</span>
+<span style="display: inline-flex; align-items: center; gap: 6px"><span class="k-hatch" style="width: 14px; height: 10px; border-radius: 2px; background-color: #8A7552; box-shadow: inset 0 0 0 1px #fff, inset 0 0 0 2px var(--warn)"></span>Pasta órfã</span>
+</div>
+</div>
+<aside class="k-card" aria-label="20 maiores itens" style="display: flex; flex-direction: column; overflow: hidden">
+<div style="padding: 12px 16px; border-bottom: 1px solid rgba(var(--ink),0.06)"><h2 class="k-h3">20 maiores itens</h2><span class="k-cap">{{bigCap}}</span></div>
+<sc-for list="{{big}}" as="b" hint-placeholder-count="12">
+<div style="height: 44px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid rgba(var(--ink),0.04)">
+<sc-if value="{{b.real}}" hint-placeholder-val="{{ true }}"><span style="width: 10px; height: 10px; border-radius: 2px; background: {{b.c}}; flex: none"></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; line-height: 18px">{{b.n}}</span><span class="k-cap" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{b.p}}</span></span><span style="font-size: 12px; line-height: 16px; flex: none">{{b.s}}</span></sc-if>
+<sc-if value="{{b.sk}}" hint-placeholder-val="{{ false }}"><span class="k-sk" style="width: 10px; height: 10px"></span><span style="flex: 1; display: flex; flex-direction: column; gap: 4px"><span class="k-sk" style="height: 10px; width: {{b.w1}}"></span><span class="k-sk" style="height: 8px; width: {{b.w2}}"></span></span></sc-if>
+</div>
+</sc-for>
+</aside>
+</div>
+</sc-if>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"view":{"editor":"enum","options":["resumo","treemap","varrendo"],"default":"resumo"},"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = !!this.props.dark, th = dark ? 'kd' : 'kl';
+    const view = this.props.view || 'resumo';
+    const scanning = view === 'varrendo';
+    const C = { vid: '#C2569B', img: '#3B8BD4', exe: '#2AA5C0', zip: '#8A7552', doc: '#5E6E96', out: '#6F737B' };
+    const raw = [['Docker', 31.6, 'out', 'i'], ['Packages', 12.4, 'doc', ''], ['Temp', 9.2, 'zip', ''], ['Google', 6.8, 'img', 'i'], ['Discord', 4.9, 'exe', 'o'], ['Microsoft', 4.2, 'doc', ''], ['npm-cache', 3.1, 'zip', ''], ['Spotify', 2.7, 'out', 'i'], ['CapCut', 2.4, 'vid', 'o'], ['pip', 1.6, 'zip', ''], ['JetBrains', 1.4, 'exe', 'o'], ['obs-studio', 1.1, 'vid', 'i'], ['D3DSCache', 0.9, 'out', ''], ['Programs', 0.8, 'exe', '']];
+    const W = 671, H = scanning ? 464 : 516;
+    const total = raw.reduce((a, r) => a + r[1], 0);
+    let items = raw.map((r) => ({ name: r[0], v: r[1], type: r[2], ov: r[3], a: r[1] * W * H / total }));
+    const rects = []; let x = 0, y = 0, w = W, h = H, i = 0;
+    const worst = (row, side) => { const s = row.reduce((a, b) => a + b.a, 0); const mx = Math.max(...row.map((r) => r.a)), mn = Math.min(...row.map((r) => r.a)); return Math.max(side * side * mx / (s * s), (s * s) / (side * side * mn)); };
+    while (i < items.length) {
+      const side = Math.min(w, h); const row = [items[i++]];
+      while (i < items.length && worst(row.concat([items[i]]), side) <= worst(row, side)) row.push(items[i++]);
+      const s = row.reduce((a, b) => a + b.a, 0);
+      if (w >= h) { const rw = s / h; let cy = y; row.forEach((r) => { const rh = r.a / rw; rects.push({ ...r, x, y: cy, w: rw, h: rh }); cy += rh; }); x += rw; w -= rw; }
+      else { const rh = s / w; let cx = x; row.forEach((r) => { const rw = r.a / rh; rects.push({ ...r, x: cx, y, w: rw, h: rh }); cx += rw; }); y += rh; h -= rh; }
+    }
+    const fmt = (v) => (v >= 10 ? String(v).replace('.', ',') : v.toFixed(1).replace('.', ',')) + ' GB';
+    const tiles = rects.map((r, k) => {
+      const pending = scanning && k >= 5;
+      return { name: r.name, size: fmt(r.v), title: r.name + ' · ' + fmt(r.v),
+        l: (r.x + 1).toFixed(1) + 'px', t: (r.y + 1).toFixed(1) + 'px', w: (r.w - 2).toFixed(1) + 'px', h: (r.h - 2).toFixed(1) + 'px',
+        color: pending ? 'rgba(var(--ink),0.07)' : C[r.type],
+        cls: !pending && r.ov === 'o' ? 'k-hatch' : '',
+        ring: pending ? 'none' : r.ov === 'i' ? 'inset 0 0 0 1px #FFFFFF, inset 0 0 0 3px var(--acc)' : r.ov === 'o' ? 'inset 0 0 0 1px #FFFFFF, inset 0 0 0 3px var(--warn)' : 'none',
+        label: !pending && r.w > 74 && r.h > 46 };
+    });
+    const d = rects[0];
+    const bigRaw = [['docker_data.vhdx', 'Docker\\wsl\\disk', '29,8 GB', 'out'], ['Cache', 'Google\\Chrome\\User Data\\Default', '4,6 GB', 'img'], ['app-1.0.9035', 'Discord · órfã', '3,4 GB', 'exe'], ['_cacache', 'npm-cache', '3,0 GB', 'zip'], ['Data', 'Spotify', '2,6 GB', 'out'], ['CapCut_export_tmp', 'Temp', '2,2 GB', 'zip'], ['Cache', 'CapCut\\User Data · órfã', '2,1 GB', 'vid'], ['OneDrive', 'Microsoft', '1,9 GB', 'doc'], ['LocalCache', 'Packages\\Microsoft.GamingApp', '1,8 GB', 'doc'], ['cache', 'pip', '1,6 GB', 'zip'], ['WebStorm2024.2', 'JetBrains · órfã', '1,3 GB', 'exe'], ['wsl-crashes', 'Temp', '1,2 GB', 'zip']];
+    const big = bigRaw.map((b, k) => ({ n: b[0], p: b[1], s: b[2], c: C[b[3]], real: !scanning || k < 4, sk: scanning && k >= 4, w1: (60 + (k * 37) % 35) + '%', w2: (35 + (k * 23) % 30) + '%' }));
+    const circ = 2 * Math.PI * 100;
+    const cats = [[118, '#C2569B'], [104, '#3B8BD4'], [96, '#2AA5C0'], [42.7, '#6F737B'], [38, '#5E6E96'], [9.2, '#8A7552'], [4.1, '#B39B72']];
+    let acc = 0;
+    const segs = cats.map(([v, color]) => { const len = v / 412 * circ; const seg = { color, dash: Math.max(len - 2, 0.5).toFixed(2) + ' ' + (circ - Math.max(len - 2, 0.5)).toFixed(2), offset: (-acc).toFixed(2) }; acc += len; return seg; });
+    const crumbs = ['C:', 'Users', 'usuario', 'AppData', 'Local'].map((label, k, a) => ({ label, sep: k < a.length - 1, color: k < a.length - 1 ? 'var(--fg2)' : 'var(--fg)', w: k < a.length - 1 ? 400 : 600 }));
+    return { dark, th, 
+      isResumo: view === 'resumo', isTree: view !== 'resumo', isScanning: scanning, notScanning: !scanning, showMenu: view === 'treemap',
+      subtitle: view === 'resumo' ? 'Escolha uma unidade para ver o que ocupa espaço.' : scanning ? 'C: · varredura em andamento. O mapa se completa enquanto lê.' : 'C:\\Users\\usuario\\AppData\\Local · 83,1 GB · clique numa área para entrar',
+      tiles, segs, crumbs, big,
+      bigCap: scanning ? 'Atualiza durante a varredura' : 'Em Local · mostrando 12 de 20',
+      menuL: (d.x + Math.min(60, d.w / 4)).toFixed(0) + 'px', menuT: (d.y + 70).toFixed(0) + 'px',
+      legend: [['Vídeo', C.vid], ['Imagem', C.img], ['Executável', C.exe], ['Compactado', C.zip], ['Documento', C.doc], ['Outros', C.out]].map(([n, c]) => ({ n, c })),
+      drives: [
+        { name: 'Windows (C:)', info: '412 de 476 GB', pct: '87%', color: 'var(--warn)', border: '2px solid var(--acc)', checked: 'true' },
+        { name: 'Dados (D:)', info: '963 GB de 1,81 TB', pct: '52%', color: 'var(--acc)', border: '1px solid rgba(var(--ink),0.0578)', checked: 'false' },
+        { name: 'Pendrive (E:)', info: '54,1 de 57,6 GB', pct: '94%', color: 'var(--bad)', border: '1px solid rgba(var(--ink),0.0578)', checked: 'false' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

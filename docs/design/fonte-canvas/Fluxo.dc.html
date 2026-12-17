@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>KillPilot — Desinstalação</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.kl{--mica:#F3F3F3;--layer:#F9F9F9;--card:#FFFFFF;--panel:#FCFCFC;--info:#F6F6F6;--fg:#1B1B1B;--fg2:#616161;--fg3:#8A8A8A;--fg3b:#5C5C5C;--acc:#4B4FCF;--onacc:#FFFFFF;--recbg:#E9EAF9;--recfg:#3A3DB0;--ok:#0F7B0F;--okbg:#DFF6DD;--warn:#9D5D00;--warnbg:#FFF4CE;--bad:#C42B1C;--badbg:#FDE7E9;--tilebg:#E6E6EC;--tilefg:#3D3D45;--winstroke:#C8C8C8;--ink:0,0,0}
+.kd{--mica:#202020;--layer:#272727;--card:#2B2B2B;--panel:#2C2C2C;--info:#323232;--fg:#FFFFFF;--fg2:#CFCFCF;--fg3:#9A9A9A;--fg3b:#CFCFCF;--acc:#A9ABFF;--onacc:#16173D;--recbg:#3F404D;--recfg:#A9ABFF;--ok:#6CCB5F;--okbg:#393D1B;--warn:#FCE100;--warnbg:#433519;--bad:#FF99A4;--badbg:#442726;--tilebg:#3D3D45;--tilefg:#E6E6EC;--winstroke:#3A3A3A;--ink:255,255,255}
+.k-card{background:var(--card);border:1px solid rgba(var(--ink),.0578);border-radius:8px}
+.k-btn{height:32px;box-sizing:border-box;border-radius:4px;border:1px solid rgba(var(--ink),.0578);border-bottom-color:rgba(var(--ink),.1622);background:var(--card);color:var(--fg);font:inherit;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap;cursor:pointer}
+.k-acc{background:var(--acc);color:var(--onacc);border-color:rgba(255,255,255,.08)}.k-sub{background:transparent;border-color:transparent}.k-dis{background:rgba(var(--ink),.0373);color:var(--fg3);border-color:transparent}.k-red{color:var(--bad)}
+.k-cap{font-size:12px;line-height:16px;color:var(--fg2)}.k-bs{font-weight:600}.k-link{color:var(--acc);text-decoration:none}
+.k-h1{margin:0;font-size:28px;line-height:36px;font-weight:600}.k-h2{margin:0;font-size:20px;line-height:28px;font-weight:600}.k-h3{margin:0;font-size:14px;line-height:20px;font-weight:600}
+.k-badge{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:4px;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;flex:none}
+.k-ok{color:var(--ok);background:var(--okbg)}.k-warn{color:var(--warn);background:var(--warnbg)}.k-bad{color:var(--bad);background:var(--badbg)}.k-rec{color:var(--recfg);background:var(--recbg)}.k-neu{color:var(--fg);background:rgba(var(--ink),.06)}
+.k-cb{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;box-sizing:border-box;border-radius:4px;border:1px solid rgba(var(--ink),.6063);background:rgba(var(--ink),.024);color:var(--onacc);flex:none}.k-cb.k-on{background:var(--acc);border-color:var(--acc)}
+.k-tile{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:4px;font-size:12px;font-weight:600;background:var(--tilebg);color:var(--tilefg);flex:none}
+.k-mono{font-family:'Cascadia Mono',Consolas,monospace;font-size:12px;line-height:16px}
+.k-bar{height:4px;border-radius:2px;background:rgba(var(--ink),.10);overflow:hidden}.k-bar>span{display:block;height:4px;border-radius:2px;background:var(--acc)}
+.k-info{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-radius:8px;border:1px solid rgba(var(--ink),.0578);background:var(--info)}
+.k-tg{display:inline-block;width:40px;height:20px;box-sizing:border-box;border-radius:10px;border:1px solid rgba(var(--ink),.6063);background:rgba(var(--ink),.024);position:relative;flex:none}.k-tg::after{content:'';position:absolute;left:4px;top:4px;width:10px;height:10px;border-radius:5px;background:var(--fg3b)}.k-tg.k-on{background:var(--acc);border-color:var(--acc)}.k-tg.k-on::after{left:23px;top:3px;width:12px;height:12px;border-radius:6px;background:var(--card)}
+.k-smoke{position:absolute;inset:0;background:rgba(0,0,0,.3)}
+.k-dlg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--card);border-radius:8px;border:1px solid rgba(var(--ink),.1);box-shadow:0 32px 64px rgba(0,0,0,.28),0 2px 21px rgba(0,0,0,.22);overflow:hidden;color:var(--fg)}
+.k-foot{background:var(--mica);border-top:1px solid rgba(var(--ink),.0578);padding:24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.k-row{height:40px;display:flex;align-items:center;gap:12px;padding:0 12px;border-bottom:1px solid rgba(var(--ink),.04)}
+.k-sk{background:rgba(var(--ink),.07);border-radius:4px}
+</style>
+</helmet>
+<div class="{{th}}" style="width: 1280px; height: 800px; box-sizing: border-box; overflow: hidden; position: relative; border-radius: 8px; border: 1px solid var(--winstroke); background: var(--mica); color: var(--fg); font-family: 'Segoe UI Variable Text','Segoe UI Variable','Segoe UI',system-ui,sans-serif; font-size: 14px; line-height: 20px; display: flex; flex-direction: column">
+<div style="height: 48px; flex: none; display: flex; align-items: center; padding-left: 16px; gap: 12px">
+<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.8 7.6h8.4l-.75 6.9a1 1 0 0 1-1 .9H5.55a1 1 0 0 1-1-.9z" fill="#4B4FCF" stroke="#23245C" stroke-width=".75"/><rect x="2.5" y="5.5" width="11" height="2.5" rx="1.25" fill="#6E71EC" stroke="#23245C" stroke-width=".75"/><path d="M3.2 3.5h9.6" stroke="#3B1E0C"/><circle cx="5.8" cy="3.4" r="2" fill="#34344A" stroke="#D4D4DC"/><circle cx="10.2" cy="3.4" r="2" fill="#34344A" stroke="#D4D4DC"/></svg>
+<span style="font-size: 12px; line-height: 16px; flex: 1">KillPilot</span>
+<div style="display: flex; align-self: flex-start"><span style="width: 46px; height: 32px; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M0 5h10" stroke="currentColor"/></svg></span><span style="width: 46px; height: 32px; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><rect x=".5" y=".5" width="9" height="9" rx="1.5" fill="none" stroke="currentColor"/></svg></span><span style="width: 46px; height: 32px; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M.5.5l9 9M9.5.5l-9 9" stroke="currentColor"/></svg></span></div>
+</div>
+<div style="flex: 1; min-height: 0; display: flex">
+<dc-import name="Nav" dark="{{dark}}" active="programas" h="{{ 750 }}" hint-size="240px,750px"></dc-import>
+<main style="flex: 1; min-width: 0; background: var(--layer); border-top: 1px solid rgba(var(--ink),0.0578); border-left: 1px solid rgba(var(--ink),0.0578); border-top-left-radius: 8px; padding: 28px 24px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; overflow: hidden">
+
+<header style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column">
+<a href="Programas.dc.html" class="k-link" style="font-size: 12px; line-height: 16px">Programas</a>
+<h1 class="k-h1">{{title}}</h1>
+</div>
+<ol aria-label="Etapas" style="margin: 0; padding: 0; list-style: none; display: flex; align-items: center; gap: 12px">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="4">
+<li aria-current="{{s.current}}" style="display: flex; align-items: center; gap: 8px; flex: {{s.flex}}">
+<span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 12px; border: 1px solid {{s.border}}; background: {{s.bg}}; color: {{s.fg}}; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex: none"><sc-if value="{{s.done}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3.5 8.5l3 3 6-7"/></svg></sc-if><sc-if value="{{s.notDone}}" hint-placeholder-val="{{ true }}">{{s.n}}</sc-if></span>
+<span style="font-weight: {{s.w}}; white-space: nowrap">{{s.label}}</span>
+<sc-if value="{{s.line}}" hint-placeholder-val="{{ true }}"><span style="flex: 1; height: 1px; background: rgba(var(--ink),0.16); min-width: 24px"></span></sc-if>
+</li>
+</sc-for>
+</ol>
+</header>
+
+<sc-if value="{{isConfirm}}" hint-placeholder-val="{{ true }}">
+<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: start">
+<section class="k-card" aria-label="Programas que serão removidos">
+<div class="k-row" style="height: 44px"><h2 class="k-h3" style="flex: 1">3 programas</h2><span class="k-cap">2,14 GB</span></div>
+<div class="k-row" style="height: 64px"><span class="k-tile" style="width: 32px; height: 32px; font-size: 14px">A</span><div style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span class="k-bs">Adobe Acrobat Reader (64-bit)</span><span class="k-cap">Adobe Inc. · desinstalador MSI</span></div><span>1,03 GB</span></div>
+<div class="k-row" style="height: 64px"><span class="k-tile" style="width: 32px; height: 32px; font-size: 14px">T</span><div style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span class="k-bs">Microsoft Teams (clássico)</span><span class="k-cap">Microsoft Corporation · Update.exe --uninstall</span></div><span>846 MB</span></div>
+<div class="k-row" style="height: 64px; border-bottom: 0"><span class="k-tile" style="width: 32px; height: 32px; font-size: 14px">Z</span><div style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span class="k-bs">Zoom Workplace</span><span class="k-cap">Zoom Communications · desinstalador próprio</span></div><span>287 MB</span></div>
+</section>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<section class="k-card" aria-label="Proteção" style="padding: 16px; display: flex; flex-direction: column; gap: 16px">
+<label style="display: flex; gap: 12px; align-items: flex-start"><span class="k-cb k-on"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3.5 8.5l3 3 6-7"/></svg></span><span style="display: flex; flex-direction: column"><span class="k-bs">Criar ponto de restauração antes</span><span class="k-cap">Recomendado. Permite voltar o Windows ao estado de agora.</span></span></label>
+<label style="display: flex; gap: 12px; align-items: flex-start"><span class="k-cb k-on"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3.5 8.5l3 3 6-7"/></svg></span><span style="display: flex; flex-direction: column"><span class="k-bs">Procurar resíduos depois</span><span class="k-cap">Pastas, registro, serviços e tarefas que o desinstalador deixar.</span></span></label>
+</section>
+<div class="k-info"><span style="color: var(--acc)"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M8 1.8l5 2v4c0 3.2-2.2 5.4-5 6.4-2.8-1-5-3.2-5-6.4v-4z"/></svg></span><span class="k-cap" style="color: var(--fg)">O Windows vai pedir permissão de administrador uma vez. Só o módulo de remoção roda elevado; o resto do KillPilot não.</span></div>
+</div>
+</div>
+<footer style="display: flex; align-items: center; gap: 8px"><span class="k-cap" style="flex: 1">Os programas somem da lista ao terminar. Os resíduos você revisa antes.</span><a href="Programas.dc.html" class="k-btn">Cancelar</a><button type="button" class="k-btn k-acc" onClick="{{goProgress}}"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M2.5 4.5h11M6 4.5V3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5M3.8 4.5l.7 9a1 1 0 0 0 1 .9h5a1 1 0 0 0 1-.9l.7-9"/></svg>Desinstalar 3 programas</button></footer>
+</sc-if>
+
+<sc-if value="{{isProgress}}" hint-placeholder-val="{{ false }}">
+<section class="k-card" aria-label="Progresso" style="flex: 1; min-height: 0; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between"><strong class="k-bs">Removendo 2 de 3</strong><span class="k-cap">47%</span></div>
+<div class="k-bar" role="progressbar" aria-valuenow="47" aria-valuemin="0" aria-valuemax="100"><span style="width: 47%"></span></div>
+<span class="k-cap" style="display: inline-flex; align-items: center; gap: 6px; color: var(--ok)"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3.5 8.5l3 3 6-7"/></svg>Ponto de restauração criado hoje às 10:02</span>
+</div>
+<div style="border-top: 1px solid rgba(var(--ink),0.06)">
+<div class="k-row" style="height: 56px"><span class="k-tile">A</span><span style="flex: 1">Adobe Acrobat Reader (64-bit)</span><span class="k-badge k-ok"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3.5 8.5l3 3 6-7"/></svg>Removido</span></div>
+<div class="k-row" style="height: 72px"><span class="k-tile">T</span><div style="flex: 1; display: flex; flex-direction: column; gap: 6px"><span class="k-bs">Microsoft Teams (clássico)</span><div class="k-bar" style="max-width: 420px"><span style="width: 60%"></span></div><span class="k-cap">Executando o desinstalador do programa…</span></div></div>
+<div class="k-row" style="height: 56px"><span class="k-tile">Z</span><span style="flex: 1; color: var(--fg2)">Zoom Workplace</span><span class="k-cap">Na fila</span></div>
+</div>
+<span style="flex: 1"></span>
+<div class="k-info"><span style="color: var(--acc)"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M8 1.8a6.2 6.2 0 1 0 0 12.4A6.2 6.2 0 0 0 8 1.8zM8 7.2v4M8 5v.1"/></svg></span><span class="k-cap" style="color: var(--fg)">Se o desinstalador de um programa abrir uma janela própria, conclua por ela. O KillPilot espera e continua sozinho.</span></div>
+</section>
+<footer style="display: flex; align-items: center; gap: 8px"><span style="flex: 1"></span><button type="button" class="k-btn">Cancelar os restantes</button><button type="button" class="k-btn k-dis" title="Habilita quando terminar" onClick="{{goResidues}}">Continuar</button></footer>
+</sc-if>
+
+<sc-if value="{{isResidues}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 16px">
+<section class="k-card" aria-label="Resíduos encontrados" style="overflow: hidden; position: relative">
+<div class="k-row" style="background: rgba(var(--ink),0.02)"><span style="width: 20px; display: flex; justify-content: center"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg></span><span class="k-cb k-on"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 8h8"/></svg></span><span style="color: var(--fg2)"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M1.8 4.2a1 1 0 0 1 1-1h3.4l1.4 1.6h5.6a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1H2.8a1 1 0 0 1-1-1z"/></svg></span><strong class="k-bs" style="flex: 1">Arquivos e pastas</strong><span class="k-cap">5 itens · 1,21 GB</span></div>
+<sc-for list="{{files}}" as="r" hint-placeholder-count="5">
+<div class="k-row" style="padding-left: 44px"><span class="k-cb {{r.on}}"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3.5 8.5l3 3 6-7"/></svg></span><div style="flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; overflow: hidden"><span class="k-mono" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.path}}</span><span class="k-cap" style="white-space: nowrap">{{r.why}}</span></div><span class="k-badge {{r.cls}}"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.icon}}"/></svg>{{r.badge}}</span><span style="width: 64px; text-align: right">{{r.size}}</span></div>
+</sc-for>
+<div class="k-row" style="background: rgba(var(--ink),0.02)"><span style="width: 20px; display: flex; justify-content: center"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg></span><span class="k-cb k-on"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 8h8"/></svg></span><span style="color: var(--fg2)"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M8 1.8l5.5 3v6.4L8 14.2l-5.5-3V4.8zM2.5 4.8L8 7.8l5.5-3M8 7.8v6.4"/></svg></span><strong class="k-bs" style="flex: 1">Registro</strong><span class="k-cap">4 chaves</span></div>
+<sc-for list="{{regs}}" as="r" hint-placeholder-count="4">
+<div class="k-row" style="padding-left: 44px"><span class="k-cb {{r.on}}"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3.5 8.5l3 3 6-7"/></svg></span><div style="flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; overflow: hidden"><span class="k-mono" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.path}}</span><span class="k-cap" style="white-space: nowrap">{{r.why}}</span></div><span class="k-badge {{r.cls}}"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.icon}}"/></svg>{{r.badge}}</span><span style="width: 64px"></span></div>
+</sc-for>
+<div class="k-row" style="background: rgba(var(--ink),0.02)"><span style="width: 20px; display: flex; justify-content: center"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M6 3.5L10.5 8 6 12.5"/></svg></span><span class="k-cb"></span><span style="color: var(--fg2)"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M2.5 3.5h11v6h-11zM5.5 12.5h5M8 9.5v3"/></svg></span><strong class="k-bs" style="flex: 1">Serviços</strong><span class="k-badge k-warn"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M8 2.2L14.6 13.6H1.4zM8 6.6v3.2M8 11.9v.1"/></svg>1 provável</span><span class="k-cap">AdobeARMservice</span></div>
+<div class="k-row" style="background: rgba(var(--ink),0.02)"><span style="width: 20px; display: flex; justify-content: center"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M6 3.5L10.5 8 6 12.5"/></svg></span><span class="k-cb"></span><span style="color: var(--fg2)"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M2.5 3.5h11v10h-11zM2.5 6.5h11M5.5 2v3M10.5 2v3M5.5 10l1.5 1.5 3-3"/></svg></span><strong class="k-bs" style="flex: 1">Tarefas agendadas</strong><span class="k-badge k-warn"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M8 2.2L14.6 13.6H1.4zM8 6.6v3.2M8 11.9v.1"/></svg>1 provável</span><span class="k-cap">Adobe Acrobat Update Task</span></div>
+</section>
+<aside style="display: flex; flex-direction: column; gap: 12px">
+<div class="k-card" style="padding: 16px; display: flex; flex-direction: column; gap: 4px"><span class="k-cap">Encontrados</span><strong style="font-size: 20px; line-height: 28px; font-weight: 600">11 itens · 1,21 GB</strong><span class="k-cap">5 marcados · 1,13 GB</span></div>
+<div class="k-card" style="padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<h2 class="k-h3">O que os selos dizem</h2>
+<div style="display: flex; gap: 8px; align-items: flex-start"><span class="k-badge k-ok"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3.5 8.5l3 3 6-7"/></svg>Seguro</span><span class="k-cap">Só deste programa. Já vem marcado.</span></div>
+<div style="display: flex; gap: 8px; align-items: flex-start"><span class="k-badge k-warn"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M8 2.2L14.6 13.6H1.4zM8 6.6v3.2M8 11.9v.1"/></svg>Provável</span><span class="k-cap">Quase certo que é dele. Revise.</span></div>
+<div style="display: flex; gap: 8px; align-items: flex-start"><span class="k-badge k-bad"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M8 1.8a6.2 6.2 0 1 0 0 12.4A6.2 6.2 0 0 0 8 1.8zM8 4.9v3.8M8 11v.1"/></svg>Verificar</span><span class="k-cap">Outro programa pode usar. Só marque se tiver certeza.</span></div>
+</div>
+<div class="k-info"><span style="color: var(--acc)"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 3v3h3"/></svg></span><span class="k-cap" style="color: var(--fg)">Nada é apagado agora. Os itens marcados ficam 30 dias na quarentena, até 09/01/2027, e voltam com um clique em Histórico.</span></div>
+</aside>
+</div>
+<footer style="display: flex; align-items: center; gap: 8px"><span style="flex: 1"></span><button type="button" class="k-btn" onClick="{{goDone}}">Pular resíduos</button><button type="button" class="k-btn k-acc" onClick="{{goDone}}">Mover 5 itens para a quarentena</button></footer>
+</sc-if>
+
+<sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}">
+<section class="k-card" style="flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center">
+<img src="/_blob/e0370827f4f2809cb9445bbd3984c7a3" alt="" style="width: 140px; height: 140px">
+<div style="display: flex; flex-direction: column; gap: 4px"><h2 class="k-h1">3,27 GB liberados</h2><span style="color: var(--fg2)">3 programas removidos. Pouso suave, sem turbulência.</span></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 720px; text-align: left">
+<div class="k-card" style="padding: 12px 16px; background: var(--layer)"><span class="k-cap">Programas</span><div class="k-bs">2,14 GB</div></div>
+<div class="k-card" style="padding: 12px 16px; background: var(--layer)"><span class="k-cap">Resíduos na quarentena</span><div class="k-bs">1,13 GB · até 09/01/2027</div></div>
+<div class="k-card" style="padding: 12px 16px; background: var(--layer)"><span class="k-cap">Ponto de restauração</span><div class="k-bs">Hoje, 10:02</div></div>
+</div>
+<a href="Historico.dc.html" class="k-link" style="display: inline-flex; align-items: center; gap: 4px">Ver no histórico<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M6 3.5L10.5 8 6 12.5"/></svg></a>
+</section>
+<footer style="display: flex; justify-content: flex-end"><a href="Programas.dc.html" class="k-btn k-acc">Voltar para Programas</a></footer>
+</sc-if>
+</main>
+</div>
+
+<sc-if value="{{isNoPoint}}" hint-placeholder-val="{{ false }}">
+<div class="k-smoke"></div>
+<div class="k-dlg" role="alertdialog" aria-labelledby="dlg-np" style="width: 480px">
+<div style="padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 id="dlg-np" class="k-h2">Não foi possível criar o ponto de restauração</h2>
+<p style="margin: 0">O Windows permite só um ponto por dia, e já existe um de hoje às 08:40. Ele ainda serve para voltar o sistema.</p>
+<p style="margin: 0; color: var(--fg2)">Se continuar, os resíduos ainda vão para a quarentena por 30 dias. O que o desinstalador de cada programa apagar não tem volta.</p>
+</div>
+<div class="k-foot"><button type="button" class="k-btn" onClick="{{goProgress}}">Continuar sem ponto</button><button type="button" class="k-btn k-acc" onClick="{{goConfirm}}">Cancelar</button></div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"step":{"editor":"enum","options":["confirmar","sem-ponto","progresso","residuos","concluido"],"default":"confirmar"},"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = !!this.props.dark, th = dark ? 'kd' : 'kl';
+    const step = (this.state && this.state.step) || this.props.step || 'confirmar';
+    const go = (s) => () => this.setState({ step: s });
+    const idx = { 'confirmar': 0, 'sem-ponto': 0, 'progresso': 1, 'residuos': 2, 'concluido': 3 }[step];
+    const titles = ['Desinstalar 3 programas', 'Removendo programas', 'Revisar resíduos', 'Concluído'];
+    const labels = ['Confirmar', 'Remover', 'Resíduos', 'Concluído'];
+    const ok = 'M3.5 8.5l3 3 6-7', warn = 'M8 2.2L14.6 13.6H1.4zM8 6.6v3.2M8 11.9v.1', bad = 'M8 1.8a6.2 6.2 0 1 0 0 12.4A6.2 6.2 0 0 0 8 1.8zM8 4.9v3.8M8 11v.1';
+    const B = { s: ['k-ok', ok, 'Seguro', 'k-on'], p: ['k-warn', warn, 'Provável', ''], v: ['k-bad', bad, 'Verificar', ''] };
+    const row = (path, why, k, size) => ({ path, why, size, cls: B[k][0], icon: B[k][1], badge: B[k][2], on: B[k][3] });
+    return { dark, th, 
+      title: titles[idx],
+      isConfirm: step === 'confirmar' || step === 'sem-ponto', isNoPoint: step === 'sem-ponto',
+      isProgress: step === 'progresso', isResidues: step === 'residuos', isDone: step === 'concluido',
+      goProgress: go('progresso'), goResidues: go('residuos'), goDone: go('concluido'), goConfirm: go('confirmar'),
+      steps: labels.map((label, i) => ({ label, n: String(i + 1), done: i < idx, notDone: i >= idx, current: i === idx ? 'step' : 'false',
+        bg: i <= idx ? 'var(--acc)' : 'transparent', fg: i <= idx ? 'var(--onacc)' : 'var(--fg2)', border: i <= idx ? 'var(--acc)' : 'rgba(var(--ink),0.45)',
+        w: i === idx ? 600 : 400, line: i < 3, flex: i < 3 ? '1' : '0 0 auto' })),
+      files: [
+        row('C:\\Users\\usuario\\AppData\\Local\\Microsoft\\Teams', 'cache e logs', 's', '742 MB'),
+        row('C:\\Users\\usuario\\AppData\\Roaming\\Microsoft\\Teams', 'configurações', 's', '388 MB'),
+        row('C:\\Users\\usuario\\AppData\\Roaming\\Zoom', 'gravações locais vazias', 's', '24,8 MB'),
+        row('C:\\ProgramData\\Adobe\\ARM', 'atualizador da Adobe', 'p', '61,2 MB'),
+        row('C:\\Program Files\\Common Files\\Adobe', 'compartilhado', 'v', '18,3 MB')],
+      regs: [
+        row('HKCU\\Software\\Microsoft\\Office\\Teams', '', 's', ''),
+        row('HKCU\\Software\\Zoom', '', 's', ''),
+        row('HKLM\\SOFTWARE\\Adobe\\Adobe ARM', 'atualizador', 'p', ''),
+        row('HKCR\\.pdf', 'associação de arquivo', 'v', '')]
+    };
+  }
+}
+</script>
+</body>
+</html>

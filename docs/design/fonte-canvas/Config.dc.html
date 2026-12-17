@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>KillPilot — Configurações</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.kl{--mica:#F3F3F3;--layer:#F9F9F9;--card:#FFFFFF;--panel:#FCFCFC;--info:#F6F6F6;--fg:#1B1B1B;--fg2:#616161;--fg3:#8A8A8A;--fg3b:#5C5C5C;--acc:#4B4FCF;--onacc:#FFFFFF;--recbg:#E9EAF9;--recfg:#3A3DB0;--ok:#0F7B0F;--okbg:#DFF6DD;--warn:#9D5D00;--warnbg:#FFF4CE;--bad:#C42B1C;--badbg:#FDE7E9;--tilebg:#E6E6EC;--tilefg:#3D3D45;--winstroke:#C8C8C8;--ink:0,0,0}
+.kd{--mica:#202020;--layer:#272727;--card:#2B2B2B;--panel:#2C2C2C;--info:#323232;--fg:#FFFFFF;--fg2:#CFCFCF;--fg3:#9A9A9A;--fg3b:#CFCFCF;--acc:#A9ABFF;--onacc:#16173D;--recbg:#3F404D;--recfg:#A9ABFF;--ok:#6CCB5F;--okbg:#393D1B;--warn:#FCE100;--warnbg:#433519;--bad:#FF99A4;--badbg:#442726;--tilebg:#3D3D45;--tilefg:#E6E6EC;--winstroke:#3A3A3A;--ink:255,255,255}
+.k-card{background:var(--card);border:1px solid rgba(var(--ink),.0578);border-radius:8px}
+.k-btn{height:32px;box-sizing:border-box;border-radius:4px;border:1px solid rgba(var(--ink),.0578);border-bottom-color:rgba(var(--ink),.1622);background:var(--card);color:var(--fg);font:inherit;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap;cursor:pointer}
+.k-acc{background:var(--acc);color:var(--onacc);border-color:rgba(255,255,255,.08)}.k-sub{background:transparent;border-color:transparent}.k-dis{background:rgba(var(--ink),.0373);color:var(--fg3);border-color:transparent}.k-red{color:var(--bad)}
+.k-cap{font-size:12px;line-height:16px;color:var(--fg2)}.k-bs{font-weight:600}.k-link{color:var(--acc);text-decoration:none}
+.k-h1{margin:0;font-size:28px;line-height:36px;font-weight:600}.k-h2{margin:0;font-size:20px;line-height:28px;font-weight:600}.k-h3{margin:0;font-size:14px;line-height:20px;font-weight:600}
+.k-badge{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:4px;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;flex:none}
+.k-ok{color:var(--ok);background:var(--okbg)}.k-warn{color:var(--warn);background:var(--warnbg)}.k-bad{color:var(--bad);background:var(--badbg)}.k-rec{color:var(--recfg);background:var(--recbg)}.k-neu{color:var(--fg);background:rgba(var(--ink),.06)}
+.k-cb{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;box-sizing:border-box;border-radius:4px;border:1px solid rgba(var(--ink),.6063);background:rgba(var(--ink),.024);color:var(--onacc);flex:none}.k-cb.k-on{background:var(--acc);border-color:var(--acc)}
+.k-tile{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:4px;font-size:12px;font-weight:600;background:var(--tilebg);color:var(--tilefg);flex:none}
+.k-mono{font-family:'Cascadia Mono',Consolas,monospace;font-size:12px;line-height:16px}
+.k-bar{height:4px;border-radius:2px;background:rgba(var(--ink),.10);overflow:hidden}.k-bar>span{display:block;height:4px;border-radius:2px;background:var(--acc)}
+.k-info{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-radius:8px;border:1px solid rgba(var(--ink),.0578);background:var(--info)}
+.k-tg{display:inline-block;width:40px;height:20px;box-sizing:border-box;border-radius:10px;border:1px solid rgba(var(--ink),.6063);background:rgba(var(--ink),.024);position:relative;flex:none}.k-tg::after{content:'';position:absolute;left:4px;top:4px;width:10px;height:10px;border-radius:5px;background:var(--fg3b)}.k-tg.k-on{background:var(--acc);border-color:var(--acc)}.k-tg.k-on::after{left:23px;top:3px;width:12px;height:12px;border-radius:6px;background:var(--card)}
+.k-smoke{position:absolute;inset:0;background:rgba(0,0,0,.3)}
+.k-dlg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--card);border-radius:8px;border:1px solid rgba(var(--ink),.1);box-shadow:0 32px 64px rgba(0,0,0,.28),0 2px 21px rgba(0,0,0,.22);overflow:hidden;color:var(--fg)}
+.k-foot{background:var(--mica);border-top:1px solid rgba(var(--ink),.0578);padding:24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.k-row{height:40px;display:flex;align-items:center;gap:12px;padding:0 12px;border-bottom:1px solid rgba(var(--ink),.04)}
+.k-sk{background:rgba(var(--ink),.07);border-radius:4px}
+.k-set{display:flex;align-items:center;gap:16px;min-height:68px;padding:12px 16px;box-sizing:border-box}
+.k-combo{height:32px;min-width:200px;box-sizing:border-box;border-radius:4px;border:1px solid rgba(var(--ink),.0578);border-bottom-color:rgba(var(--ink),.1622);background:var(--card);font:inherit;color:var(--fg);padding:0 12px;display:inline-flex;align-items:center;justify-content:space-between;gap:12px}
+</style>
+</helmet>
+<div class="{{th}}" style="width: 1280px; height: 1420px; box-sizing: border-box; overflow: hidden; position: relative; border-radius: 8px; border: 1px solid var(--winstroke); background: var(--mica); color: var(--fg); font-family: 'Segoe UI Variable Text','Segoe UI Variable','Segoe UI',system-ui,sans-serif; font-size: 14px; line-height: 20px; display: flex; flex-direction: column">
+<div style="height: 48px; flex: none; display: flex; align-items: center; padding-left: 16px; gap: 12px">
+<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.8 7.6h8.4l-.75 6.9a1 1 0 0 1-1 .9H5.55a1 1 0 0 1-1-.9z" fill="#4B4FCF" stroke="#23245C" stroke-width=".75"/><rect x="2.5" y="5.5" width="11" height="2.5" rx="1.25" fill="#6E71EC" stroke="#23245C" stroke-width=".75"/><path d="M3.2 3.5h9.6" stroke="#3B1E0C"/><circle cx="5.8" cy="3.4" r="2" fill="#34344A" stroke="#D4D4DC"/><circle cx="10.2" cy="3.4" r="2" fill="#34344A" stroke="#D4D4DC"/></svg>
+<span style="font-size: 12px; line-height: 16px; flex: 1">KillPilot</span>
+<div style="display: flex; align-self: flex-start"><span style="width: 46px; height: 32px; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M0 5h10" stroke="currentColor"/></svg></span><span style="width: 46px; height: 32px; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><rect x=".5" y=".5" width="9" height="9" rx="1.5" fill="none" stroke="currentColor"/></svg></span><span style="width: 46px; height: 32px; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M.5.5l9 9M9.5.5l-9 9" stroke="currentColor"/></svg></span></div>
+</div>
+<div style="flex: 1; min-height: 0; display: flex">
+<dc-import name="Nav" dark="{{dark}}" active="config" h="{{ 1370 }}" hint-size="240px,1370px"></dc-import>
+<main style="flex: 1; min-width: 0; background: var(--layer); border-top: 1px solid rgba(var(--ink),0.0578); border-left: 1px solid rgba(var(--ink),0.0578); border-top-left-radius: 8px; padding: 28px 24px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; overflow: hidden">
+<header style="display: flex; flex-direction: column; gap: 4px"><h1 class="k-h1">Configurações</h1><p class="k-cap" style="margin: 0; font-size: 14px; line-height: 20px">Página inteira com a rolagem aberta. A janela real tem 800 px de altura.</p></header>
+<div style="max-width: 860px; display: flex; flex-direction: column; gap: 24px">
+
+<section aria-labelledby="c-geral" style="display: flex; flex-direction: column; gap: 4px">
+<h2 id="c-geral" class="k-h3" style="margin-bottom: 4px">Geral</h2>
+<div class="k-card k-set"><span style="color: var(--fg2)"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M8 5.8a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4zM6.9 1.8h2.2l.4 1.8 1.2.7 1.8-.6 1.1 1.9-1.4 1.2v1.4l1.4 1.2-1.1 1.9-1.8-.6-1.2.7-.4 1.8H6.9l-.4-1.8-1.2-.7-1.8.6-1.1-1.9 1.4-1.2V7.3L1.4 6.1l1.1-1.9 1.8.6 1.2-.7z"/></svg></span><span style="flex: 1; display: flex; flex-direction: column"><span>Iniciar com o Windows</span><span class="k-cap">Abre minimizado para avisar sobre restos e disco cheio.</span></span><span>Desligado</span><span class="k-tg"></span></div>
+<div class="k-card k-set"><span style="color: var(--fg2)"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M6.8 2.5a4.3 4.3 0 1 0 0 8.6 4.3 4.3 0 0 0 0-8.6zM10 10.2l3.6 3.6"/></svg></span><span style="flex: 1; display: flex; flex-direction: column"><span>Procurar resíduos depois de desinstalar</span><span class="k-cap">Inclui programas removidos pelo próprio Windows.</span></span><span>Ligado</span><span class="k-tg k-on"></span></div>
+</section>
+
+<section aria-labelledby="c-apar" style="display: flex; flex-direction: column; gap: 4px">
+<h2 id="c-apar" class="k-h3" style="margin-bottom: 4px">Aparência e idioma</h2>
+<div class="k-card k-set"><span style="color: var(--fg2)"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M8 2.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11zM8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg></span><span style="flex: 1; display: flex; flex-direction: column"><span>Tema</span><span class="k-cap">Claro, escuro ou o mesmo do Windows.</span></span><button type="button" class="k-combo">Usar o do Windows<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg></button></div>
+<div class="k-card k-set"><span style="color: var(--fg2)"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M8 1.8a6.2 6.2 0 1 0 0 12.4A6.2 6.2 0 0 0 8 1.8zM8 7.2v4M8 5v.1"/></svg></span><span style="flex: 1; display: flex; flex-direction: column"><span>Idioma</span><span class="k-cap">Muda depois de reiniciar o KillPilot.</span></span><button type="button" class="k-combo">Português (Brasil)<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg></button></div>
+</section>
+
+<section aria-labelledby="c-prot" style="display: flex; flex-direction: column; gap: 4px">
+<h2 id="c-prot" class="k-h3" style="margin-bottom: 4px">Proteção</h2>
+<div class="k-card k-set"><span style="color: var(--fg2)"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 3v3h3"/></svg></span><span style="flex: 1; display: flex; flex-direction: column"><span>Criar ponto de restauração antes de remover</span><span class="k-cap">O Windows permite um por dia. Se já houver um de hoje, o KillPilot avisa antes de continuar.</span></span><span>Ligado</span><span class="k-tg k-on"></span></div>
+<div class="k-card k-set"><span style="color: var(--fg2)"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M8 1.8a6.2 6.2 0 1 0 0 12.4A6.2 6.2 0 0 0 8 1.8zM8 4.8V8l2.2 1.4"/></svg></span><span style="flex: 1; display: flex; flex-direction: column"><span>Tempo na quarentena</span><span class="k-cap">Depois disso os itens são apagados sozinhos.</span></span><button type="button" class="k-combo">30 dias<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg></button></div>
+<div class="k-card" style="overflow: hidden">
+<div class="k-set"><span style="color: var(--fg2)"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M8 1.8l5 2v4c0 3.2-2.2 5.4-5 6.4-2.8-1-5-3.2-5-6.4v-4z"/></svg></span><span style="flex: 1; display: flex; flex-direction: column"><span>Pastas protegidas</span><span class="k-cap">O KillPilot nunca move nada destas pastas, nem como resíduo.</span></span><span style="color: var(--fg2)"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg></span></div>
+<div style="border-top: 1px solid rgba(var(--ink),0.06); padding: 4px 16px 12px 52px; display: flex; flex-direction: column">
+<div style="height: 40px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid rgba(var(--ink),0.04)"><span class="k-mono" style="flex: 1; font-size: 13px">C:\Users\usuario\Documents</span><button type="button" class="k-btn k-sub" aria-label="Remover C:\Users\usuario\Documents" style="width: 32px; padding: 0"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+<div style="height: 40px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid rgba(var(--ink),0.04)"><span class="k-mono" style="flex: 1; font-size: 13px">D:\Projetos</span><button type="button" class="k-btn k-sub" aria-label="Remover D:\Projetos" style="width: 32px; padding: 0"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+<div style="height: 40px; display: flex; align-items: center; gap: 12px"><span class="k-mono" style="flex: 1; font-size: 13px; color: var(--fg2)">C:\Windows · fixa</span><span class="k-badge k-neu"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 7.5h8v6.5H4zM5.5 7.5V5.5a2.5 2.5 0 0 1 5 0v2"/></svg>Sempre</span></div>
+<button type="button" class="k-btn" style="align-self: flex-start; margin-top: 8px"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M8 3v10M3 8h10"/></svg>Adicionar pasta</button>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="c-sobre" style="display: flex; flex-direction: column; gap: 4px">
+<h2 id="c-sobre" class="k-h3" style="margin-bottom: 4px">Sobre</h2>
+<div class="k-card k-set"><img src="/_blob/e0370827f4f2809cb9445bbd3984c7a3" alt="" style="width: 32px; height: 32px"><span style="flex: 1; display: flex; flex-direction: column"><span class="k-bs">KillPilot 1.0.0</span><span class="k-cap">Gratuito e de código aberto · licença MIT</span></span><button type="button" class="k-btn">Procurar atualizações</button><a href="#" class="k-btn"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M9.5 2.5h4v4M13.5 2.5L8 8M12 9.5v3a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3"/></svg>GitHub</a></div>
+</section>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":1420}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = !!this.props.dark, th = dark ? 'kd' : 'kl';
+    return { dark, th, };
+  }
+}
+</script>
+</body>
+</html>

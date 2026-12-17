@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>KillPilot — Diálogos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.kl{--mica:#F3F3F3;--layer:#F9F9F9;--card:#FFFFFF;--panel:#FCFCFC;--info:#F6F6F6;--fg:#1B1B1B;--fg2:#616161;--fg3:#8A8A8A;--fg3b:#5C5C5C;--acc:#4B4FCF;--onacc:#FFFFFF;--recbg:#E9EAF9;--recfg:#3A3DB0;--ok:#0F7B0F;--okbg:#DFF6DD;--warn:#9D5D00;--warnbg:#FFF4CE;--bad:#C42B1C;--badbg:#FDE7E9;--tilebg:#E6E6EC;--tilefg:#3D3D45;--winstroke:#C8C8C8;--ink:0,0,0}
+.kd{--mica:#202020;--layer:#272727;--card:#2B2B2B;--panel:#2C2C2C;--info:#323232;--fg:#FFFFFF;--fg2:#CFCFCF;--fg3:#9A9A9A;--fg3b:#CFCFCF;--acc:#A9ABFF;--onacc:#16173D;--recbg:#3F404D;--recfg:#A9ABFF;--ok:#6CCB5F;--okbg:#393D1B;--warn:#FCE100;--warnbg:#433519;--bad:#FF99A4;--badbg:#442726;--tilebg:#3D3D45;--tilefg:#E6E6EC;--winstroke:#3A3A3A;--ink:255,255,255}
+.k-card{background:var(--card);border:1px solid rgba(var(--ink),.0578);border-radius:8px}
+.k-btn{height:32px;box-sizing:border-box;border-radius:4px;border:1px solid rgba(var(--ink),.0578);border-bottom-color:rgba(var(--ink),.1622);background:var(--card);color:var(--fg);font:inherit;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap;cursor:pointer}
+.k-acc{background:var(--acc);color:var(--onacc);border-color:rgba(255,255,255,.08)}.k-sub{background:transparent;border-color:transparent}.k-dis{background:rgba(var(--ink),.0373);color:var(--fg3);border-color:transparent}.k-red{color:var(--bad)}
+.k-cap{font-size:12px;line-height:16px;color:var(--fg2)}.k-bs{font-weight:600}.k-link{color:var(--acc);text-decoration:none}
+.k-h1{margin:0;font-size:28px;line-height:36px;font-weight:600}.k-h2{margin:0;font-size:20px;line-height:28px;font-weight:600}.k-h3{margin:0;font-size:14px;line-height:20px;font-weight:600}
+.k-badge{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:4px;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;flex:none}
+.k-ok{color:var(--ok);background:var(--okbg)}.k-warn{color:var(--warn);background:var(--warnbg)}.k-bad{color:var(--bad);background:var(--badbg)}.k-rec{color:var(--recfg);background:var(--recbg)}.k-neu{color:var(--fg);background:rgba(var(--ink),.06)}
+.k-cb{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;box-sizing:border-box;border-radius:4px;border:1px solid rgba(var(--ink),.6063);background:rgba(var(--ink),.024);color:var(--onacc);flex:none}.k-cb.k-on{background:var(--acc);border-color:var(--acc)}
+.k-tile{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:4px;font-size:12px;font-weight:600;background:var(--tilebg);color:var(--tilefg);flex:none}
+.k-mono{font-family:'Cascadia Mono',Consolas,monospace;font-size:12px;line-height:16px}
+.k-bar{height:4px;border-radius:2px;background:rgba(var(--ink),.10);overflow:hidden}.k-bar>span{display:block;height:4px;border-radius:2px;background:var(--acc)}
+.k-info{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-radius:8px;border:1px solid rgba(var(--ink),.0578);background:var(--info)}
+.k-tg{display:inline-block;width:40px;height:20px;box-sizing:border-box;border-radius:10px;border:1px solid rgba(var(--ink),.6063);background:rgba(var(--ink),.024);position:relative;flex:none}.k-tg::after{content:'';position:absolute;left:4px;top:4px;width:10px;height:10px;border-radius:5px;background:var(--fg3b)}.k-tg.k-on{background:var(--acc);border-color:var(--acc)}.k-tg.k-on::after{left:23px;top:3px;width:12px;height:12px;border-radius:6px;background:var(--card)}
+.k-smoke{position:absolute;inset:0;background:rgba(0,0,0,.3)}
+.k-dlg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--card);border-radius:8px;border:1px solid rgba(var(--ink),.1);box-shadow:0 32px 64px rgba(0,0,0,.28),0 2px 21px rgba(0,0,0,.22);overflow:hidden;color:var(--fg)}
+.k-foot{background:var(--mica);border-top:1px solid rgba(var(--ink),.0578);padding:24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.k-row{height:40px;display:flex;align-items:center;gap:12px;padding:0 12px;border-bottom:1px solid rgba(var(--ink),.04)}
+.k-sk{background:rgba(var(--ink),.07);border-radius:4px}
+</style>
+</helmet>
+<div class="{{th}}" style="width: 1280px; height: 800px; position: relative; overflow: hidden; border-radius: 8px; font-family: 'Segoe UI Variable Text','Segoe UI Variable','Segoe UI',system-ui,sans-serif; font-size: 14px; line-height: 20px; color: var(--fg)">
+<sc-if value="{{bgPainel}}" hint-placeholder-val="{{ true }}"><dc-import name="Painel" dark="{{dark}}" hint-size="1280px,800px"></dc-import></sc-if>
+<sc-if value="{{bgFluxo}}" hint-placeholder-val="{{ false }}"><dc-import name="Fluxo" dark="{{dark}}" hint-size="1280px,800px"></dc-import></sc-if>
+<sc-if value="{{bgHist}}" hint-placeholder-val="{{ false }}"><dc-import name="Historico" dark="{{dark}}" hint-size="1280px,800px"></dc-import></sc-if>
+<div class="k-smoke"></div>
+
+<sc-if value="{{isWelcome}}" hint-placeholder-val="{{ true }}">
+<div class="k-dlg" role="dialog" aria-labelledby="w-title" style="width: 560px">
+<div style="height: 184px; background: var(--recbg); display: flex; align-items: flex-end; justify-content: center; padding-top: 16px; box-sizing: border-box">
+<img src="/_blob/e0370827f4f2809cb9445bbd3984c7a3" alt="" style="width: 168px; height: 168px">
+</div>
+<div style="padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 6px" aria-label="Passo {{n}} de 3">
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="3"><span style="width: {{d.w}}px; height: 6px; border-radius: 3px; background: {{d.bg}}"></span></sc-for>
+<span class="k-cap" style="margin-left: 6px">{{n}} de 3</span>
+</div>
+<h2 id="w-title" class="k-h2">{{wTitle}}</h2>
+<p style="margin: 0">{{wText}}</p>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{wItems}}" as="it" hint-placeholder-count="3">
+<li style="display: flex; gap: 12px; align-items: flex-start"><span style="width: 28px; height: 28px; flex: none; border-radius: 6px; background: var(--recbg); color: var(--recfg); display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{it.d}}"/></svg></span><span style="display: flex; flex-direction: column"><span class="k-bs">{{it.t}}</span><span class="k-cap">{{it.s}}</span></span></li>
+</sc-for>
+</ul>
+</div>
+<div class="k-foot"><button type="button" class="k-btn">{{wSecondary}}</button><a href="{{wNextHref}}" class="k-btn k-acc">{{wPrimary}}</a></div>
+</div>
+</sc-if>
+
+<sc-if value="{{isAdmin}}" hint-placeholder-val="{{ false }}">
+<div class="k-dlg" role="dialog" aria-labelledby="a-title" style="width: 500px">
+<div style="padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 12px"><span style="width: 40px; height: 40px; border-radius: 8px; background: var(--recbg); color: var(--recfg); display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 16 16" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M8 1.8l5 2v4c0 3.2-2.2 5.4-5 6.4-2.8-1-5-3.2-5-6.4v-4z"/></svg></span><h2 id="a-title" class="k-h2">Permissão de administrador</h2></div>
+<p style="margin: 0">Para remover os programas, o KillPilot abre um módulo de remoção separado com permissão de administrador. A janela que você está usando continua sem privilégios.</p>
+<div class="k-card" style="padding: 12px 16px; background: var(--layer); display: flex; flex-direction: column; gap: 6px">
+<span class="k-cap">Só o módulo de remoção vai poder:</span>
+<span style="display: flex; gap: 8px; align-items: center"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3.5 8.5l3 3 6-7"/></svg>Rodar os desinstaladores dos programas</span>
+<span style="display: flex; gap: 8px; align-items: center"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3.5 8.5l3 3 6-7"/></svg>Criar o ponto de restauração</span>
+<span style="display: flex; gap: 8px; align-items: center"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3.5 8.5l3 3 6-7"/></svg>Mover pastas de Arquivos de Programas e chaves de HKLM para a quarentena</span>
+</div>
+<p style="margin: 0; color: var(--fg2)">Em seguida o Windows mostra o aviso do Controle de Conta de Usuário. O módulo fecha sozinho ao terminar.</p>
+</div>
+<div class="k-foot"><a href="Fluxo.dc.html" class="k-btn">Cancelar</a><a href="Fluxo-Progresso.dc.html" class="k-btn k-acc">Continuar</a></div>
+</div>
+</sc-if>
+
+<sc-if value="{{isDelete}}" hint-placeholder-val="{{ false }}">
+<div class="k-dlg" role="alertdialog" aria-labelledby="d-title" style="width: 480px">
+<div style="padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 id="d-title" class="k-h2">Apagar definitivamente?</h2>
+<p style="margin: 0">Os 5 itens da desinstalação de hoje (Acrobat, Teams e Zoom), 1,13 GB, serão apagados agora.</p>
+<div style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; border-radius: 8px; background: var(--badbg); color: var(--bad)"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M8 1.8a6.2 6.2 0 1 0 0 12.4A6.2 6.2 0 0 0 8 1.8zM8 4.9v3.8M8 11v.1"/></svg><span style="color: var(--fg)"><strong class="k-bs">Isso não pode ser desfeito.</strong> Os itens não vão para a Lixeira e não podem mais ser restaurados pelo KillPilot.</span></div>
+<label style="display: flex; gap: 12px; align-items: center; cursor: pointer" onClick="{{toggle}}"><span class="k-cb {{cbOn}}"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3.5 8.5l3 3 6-7"/></svg></span>Entendi que não dá para desfazer</label>
+</div>
+<div class="k-foot"><button type="button" class="k-btn k-acc">Cancelar</button><button type="button" class="k-btn {{delCls}}" aria-disabled="{{delDisabled}}">Apagar definitivamente</button></div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"which":{"editor":"enum","options":["boas1","boas2","admin","excluir"],"default":"boas1"},"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = !!this.props.dark, th = dark ? 'kd' : 'kl';
+    const w = this.props.which || 'boas1';
+    const n = w === 'boas2' ? 2 : 1;
+    const on = !!(this.state && this.state.ok);
+    const W = {
+      1: { t: 'Bem-vindo ao KillPilot', x: 'Remova programas por inteiro, com os restos que eles deixam, e veja o que ocupa espaço em cada disco.',
+        items: [['M2.5 2.5h4.5v4.5H2.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5H2.5zM9 9h4.5v4.5H9z', 'Desinstalação completa', 'Pastas, registro, serviços e tarefas que sobram.'], ['M2.5 2.5h11v11h-11zM8.5 2.5v11M8.5 7.5h5M2.5 9.5h6', 'Mapa dos discos', 'Descubra o que está enchendo o C:.'], ['M5 4.5L1.5 8 5 11.5M11 4.5L14.5 8 11 11.5', 'Gratuito e de código aberto', 'Licença MIT. O código está no GitHub.']] },
+      2: { t: 'Nada sai sem rede de segurança', x: 'Desinstalar é fácil de errar. Por isso o KillPilot sempre deixa um caminho de volta.',
+        items: [['M3 8a5 5 0 1 0 1.6-3.7M3 3v3h3', 'Ponto de restauração', 'Criado antes de cada remoção.'], ['M8 1.8l5 2v4c0 3.2-2.2 5.4-5 6.4-2.8-1-5-3.2-5-6.4v-4z', 'Quarentena de 30 dias', 'Os resíduos ficam guardados e voltam com um clique.'], ['M3.5 8.5l3 3 6-7', 'Você revisa tudo', 'Selos Seguro, Provável e Verificar em cada item.']] }
+    }[n];
+    return { dark, th, 
+      bgPainel: w.startsWith('boas'), bgFluxo: w === 'admin', bgHist: w === 'excluir',
+      isWelcome: w.startsWith('boas'), isAdmin: w === 'admin', isDelete: w === 'excluir',
+      n: String(n), wTitle: W.t, wText: W.x,
+      wItems: W.items.map(([d, t, s]) => ({ d, t, s })),
+      dots: [1, 2].map((i) => ({ w: i === n ? 20 : 6, bg: i === n ? 'var(--acc)' : 'rgba(var(--ink),0.25)' })),
+      wSecondary: 'Pular',
+      wPrimary: n === 2 ? 'Começar' : 'Próximo',
+      wNextHref: n === 1 ? 'Boas-2.dc.html' : 'Painel.dc.html',
+      toggle: () => this.setState({ ok: !on }),
+      cbOn: on ? 'k-on' : '', delCls: on ? 'k-red' : 'k-dis', delDisabled: on ? 'false' : 'true'
+    };
+  }
+}
+</script>
+</body>
+</html>

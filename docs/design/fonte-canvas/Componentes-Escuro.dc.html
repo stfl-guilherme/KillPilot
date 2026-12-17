@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>KillPilot — Componentes, tema escuro</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;font-size:14px;line-height:20px}
+.t th{height:40px;padding:0 12px;text-align:left;font-weight:400;font-size:12px}
+.t td{height:40px;padding:0 12px;white-space:nowrap}
+.lt .t th{color:#616161;border-bottom:1px solid rgba(0,0,0,.08)}.dk .t th{color:#CFCFCF;border-bottom:1px solid rgba(255,255,255,.08)}
+.lt .t td.sec{color:#616161}.dk .t td.sec{color:#CFCFCF}
+.lt .t td.hov{background:rgba(0,0,0,.024)}.dk .t td.hov{background:rgba(255,255,255,.04)}
+.lt .t td.sel{background:rgba(75,79,207,.08)}.dk .t td.sel{background:rgba(169,171,255,.12)}
+.lt .t td.foc{box-shadow:inset 0 2px 0 #1B1B1B,inset 0 -2px 0 #1B1B1B}.dk .t td.foc{box-shadow:inset 0 2px 0 #FFF,inset 0 -2px 0 #FFF}
+.lt .t td.foc.first{box-shadow:inset 2px 2px 0 #1B1B1B,inset 0 -2px 0 #1B1B1B}.dk .t td.foc.first{box-shadow:inset 2px 2px 0 #FFF,inset 0 -2px 0 #FFF}
+.lt .t td.foc.last{box-shadow:inset -2px 2px 0 #1B1B1B,inset 0 -2px 0 #1B1B1B}.dk .t td.foc.last{box-shadow:inset -2px 2px 0 #FFF,inset 0 -2px 0 #FFF}
+</style>
+</helmet>
+<dc-import name="Componentes" dark="{{ true }}" hint-size="1280px,1300px"></dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

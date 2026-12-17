@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>KillPilot — Fundamentos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#4B4FCF}a:hover{color:#3A3DB0}
+.grid8{background-color:#fff;background-image:linear-gradient(#e6e6ea 1px,transparent 1px),linear-gradient(90deg,#e6e6ea 1px,transparent 1px);background-size:8px 8px}
+.grid8d{background-color:#2B2B2B;background-image:linear-gradient(#3a3a3a 1px,transparent 1px),linear-gradient(90deg,#3a3a3a 1px,transparent 1px);background-size:8px 8px}
+.grid4{background-color:#fff;background-image:linear-gradient(#e6e6ea 1px,transparent 1px),linear-gradient(90deg,#e6e6ea 1px,transparent 1px);background-size:4px 4px}
+.grid4d{background-color:#2B2B2B;background-image:linear-gradient(#3a3a3a 1px,transparent 1px),linear-gradient(90deg,#3a3a3a 1px,transparent 1px);background-size:4px 4px}
+.hatch{background-image:repeating-linear-gradient(135deg,rgba(157,93,0,.55) 0 2px,transparent 2px 7px)}
+</style>
+</helmet>
+<div style="width: 1280px; box-sizing: border-box; padding: 56px; background: #F3F3F3; color: #1B1B1B; font-family: 'Segoe UI Variable Text','Segoe UI Variable','Segoe UI',system-ui,sans-serif; font-size: 14px; line-height: 20px; display: flex; flex-direction: column; gap: 40px">
+
+<header style="display: flex; align-items: center; gap: 20px">
+<img src="/_blob/e0370827f4f2809cb9445bbd3984c7a3" alt="Ícone do KillPilot" style="width: 72px; height: 72px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 28px; line-height: 36px; font-weight: 600">KillPilot · Fundamentos</h1>
+<p style="margin: 0; color: #616161">Design system da Fase 1 · WinUI 3 / Fluent 2 · Segoe UI Variable · grade de 4 px</p>
+</div>
+</header>
+
+<section style="display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600">Ícone</h2>
+<div style="display: flex; gap: 16px; align-items: stretch">
+<div style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 8px; align-items: center">
+<img src="/_blob/e0370827f4f2809cb9445bbd3984c7a3" alt="Ícone em 256 px" style="width: 256px; height: 256px">
+<span style="font-size: 12px; line-height: 16px; color: #616161">256 px e acima · arte original, sem alteração</span>
+</div>
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="4">
+<div style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px; width: 190px; box-sizing: border-box">
+<div class="{{t.grid}}" style="width: 128px; height: 128px; border-radius: 4px; display: flex; align-items: center; justify-content: center; align-self: center">
+<sc-if value="{{t.is32}}" hint-placeholder-val="{{ true }}">
+<svg viewBox="0 0 32 32" width="128" height="128" aria-hidden="true"><rect x="5" y="10" width="3" height="7.5" rx="1.5" fill="#7A3F1C" stroke="#3B1E0C" stroke-width=".8"/><rect x="24" y="10" width="3" height="7.5" rx="1.5" fill="#7A3F1C" stroke="#3B1E0C" stroke-width=".8"/><path d="M8 14.5h16l-1.4 14.2a1.5 1.5 0 0 1-1.5 1.3H10.9a1.5 1.5 0 0 1-1.5-1.3z" fill="#4B4FCF" stroke="#23245C"/><rect x="12" y="18" width="2" height="3.5" rx="1" fill="#fff"/><rect x="18" y="18" width="2" height="3.5" rx="1" fill="#fff"/><path d="M14.2 23.8q1.8 1.3 3.6 0" stroke="#fff" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M7.5 12.5C7.5 6.5 11.3 3.5 16 3.5s8.5 3 8.5 9z" fill="#8B4A22" stroke="#3B1E0C"/><rect x="6" y="11.5" width="20" height="3.5" rx="1.75" fill="#6E71EC" stroke="#23245C"/><path d="M8 8h16" stroke="#3B1E0C" stroke-width="1.5"/><circle cx="12.5" cy="7.5" r="2.8" fill="#34344A" stroke="#D4D4DC" stroke-width="1.3"/><circle cx="19.5" cy="7.5" r="2.8" fill="#34344A" stroke="#D4D4DC" stroke-width="1.3"/></svg>
+</sc-if>
+<sc-if value="{{t.is16}}" hint-placeholder-val="{{ false }}">
+<svg viewBox="0 0 16 16" width="128" height="128" aria-hidden="true"><path d="M3.8 7.6h8.4l-.75 6.9a1 1 0 0 1-1 .9H5.55a1 1 0 0 1-1-.9z" fill="#4B4FCF" stroke="#23245C" stroke-width=".75"/><rect x="2.5" y="5.5" width="11" height="2.5" rx="1.25" fill="#6E71EC" stroke="#23245C" stroke-width=".75"/><path d="M3.2 3.5h9.6" stroke="#3B1E0C"/><circle cx="5.8" cy="3.4" r="2" fill="#34344A" stroke="#D4D4DC"/><circle cx="10.2" cy="3.4" r="2" fill="#34344A" stroke="#D4D4DC"/></svg>
+</sc-if>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<strong style="font-weight: 600">{{t.title}}</strong>
+<span style="font-size: 12px; line-height: 16px; color: #616161">{{t.note}}</span>
+</div>
+</div>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 12px; line-height: 16px; color: #616161; max-width: 900px">Ampliações em vetor sobre a grade de pixels. Na entrega final, 32 e 16 px viram PNG ajustados à mão dentro do .ico. Falta definir 24 px (barra de tarefas a 100%) e 48 px: proposta é usar o desenho de 32 px em 24 e reduzir a arte original em 48.</p>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600">Cores por tema</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+<sc-for list="{{themes}}" as="th" hint-placeholder-count="2">
+<div style="background: {{th.mica}}; color: {{th.fg}}; border: 1px solid {{th.stroke}}; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 20px">
+<strong style="font-size: 20px; line-height: 28px; font-weight: 600">{{th.name}}</strong>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; line-height: 16px; color: {{th.fg2}}">Destaque</span>
+<div style="background: {{th.accent}}; color: {{th.onAccent}}; border-radius: 8px; height: 64px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between">
+<strong style="font-weight: 600">Desinstalar (3)</strong>
+<span style="font-size: 12px; line-height: 16px">{{th.accentInfo}}</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; line-height: 16px; color: {{th.fg2}}">Superfícies</span>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{th.surfaces}}" as="s" hint-placeholder-count="3">
+<div style="background: {{s.hex}}; border: 1px solid {{th.stroke}}; border-radius: 8px; padding: 12px; height: 72px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end">
+<strong style="font-weight: 600">{{s.name}}</strong>
+<span style="font-size: 12px; line-height: 16px; color: {{th.fg2}}">{{s.hex}} · {{s.note}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; line-height: 16px; color: {{th.fg2}}">Texto sobre cartão</span>
+<div style="background: {{th.card}}; border: 1px solid {{th.stroke}}; border-radius: 8px; padding: 12px; display: flex; gap: 24px">
+<span>Primário {{th.fgHex}}</span>
+<span style="color: {{th.fg2}}">Secundário {{th.fg2Hex}}</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; line-height: 16px; color: {{th.fg2}}">Estados (tokens Fluent) · contraste texto/fundo</span>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{th.states}}" as="st" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 6px; align-items: flex-start">
+<span style="display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 4px; background: {{st.bg}}; color: {{st.fg}}; font-size: 12px; line-height: 16px; font-weight: 600"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{st.icon}}"/></svg>{{st.label}}</span>
+<span style="font-size: 12px; line-height: 16px; color: {{th.fg2}}">{{st.fg}} / {{st.bg}} · {{st.ratio}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 12px; line-height: 16px; color: {{th.fg2}}">Barra de disco · índigo até 75% · âmbar 75–90% · vermelho acima de 90%</span>
+<sc-for list="{{th.bars}}" as="b" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 12px">
+<div style="flex: 1; height: 8px; border-radius: 4px; background: {{th.track}}; overflow: hidden"><div style="width: {{b.pct}}; height: 8px; border-radius: 4px; background: {{b.color}}"></div></div>
+<span style="width: 150px; font-size: 12px; line-height: 16px">{{b.label}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600">Paleta de dados (treemap e rosca)</h2>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px">
+<sc-for list="{{data}}" as="d" hint-placeholder-count="6">
+<div style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 8px; overflow: hidden">
+<div style="background: {{d.hex}}; height: 64px"></div>
+<div style="padding: 10px 12px; display: flex; flex-direction: column; gap: 2px">
+<strong style="font-weight: 600">{{d.name}} <span style="font-weight: 400; color: #616161">{{d.hex}}</span></strong>
+<span style="font-size: 12px; line-height: 16px; color: {{d.warnColor}}">{{d.ratios}}</span>
+</div>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; gap: 24px; align-items: flex-start">
+<div style="display: flex; gap: 16px; align-items: center">
+<div style="width: 120px; height: 72px; background: #3B8BD4; border-radius: 4px; box-shadow: inset 0 0 0 1px #FFFFFF, inset 0 0 0 3px #4B4FCF"></div>
+<div style="display: flex; flex-direction: column; gap: 2px; width: 220px"><strong style="font-weight: 600">Pasta de programa instalado</strong><span style="font-size: 12px; line-height: 16px; color: #616161">Contorno índigo 2 px com filete branco de 1 px por dentro</span></div>
+</div>
+<div style="display: flex; gap: 16px; align-items: center">
+<div class="hatch" style="width: 120px; height: 72px; background-color: #8A7552; border-radius: 4px; box-shadow: inset 0 0 0 1px #FFFFFF, inset 0 0 0 3px #9D5D00"></div>
+<div style="display: flex; flex-direction: column; gap: 2px; width: 220px"><strong style="font-weight: 600">Pasta órfã</strong><span style="font-size: 12px; line-height: 16px; color: #616161">Hachura âmbar sobre a cor da categoria + contorno âmbar com filete</span></div>
+</div>
+<p style="margin: 0; flex: 1; font-size: 12px; line-height: 16px; color: #C42B1C">Pontos fracos da paleta: Documento e Outros têm a mesma luminosidade (1,06:1), só a matiz os separa. Índigo sobre Imagem dá 1,76:1 e âmbar sobre Compactado 1,19:1, por isso o filete branco. Executável fica abaixo de 3:1 no claro.</p>
+</div>
+</section>
+
+<section style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600">Tipografia · Segoe UI Variable</h2>
+<div style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 8px; padding: 8px 16px">
+<sc-for list="{{type}}" as="ty" hint-placeholder-count="5">
+<div style="display: flex; align-items: baseline; gap: 16px; padding: 10px 0; border-bottom: 1px solid #EDEDED">
+<span style="width: 150px; flex: none; font-size: 12px; line-height: 16px; color: #616161">{{ty.spec}}</span>
+<span style="font-size: {{ty.size}}; line-height: {{ty.lh}}; font-weight: {{ty.w}}">{{ty.sample}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600">Espaço, forma e densidade</h2>
+<div style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: flex-end; gap: 12px">
+<sc-for list="{{space}}" as="sp" hint-placeholder-count="7">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+<div style="width: {{sp.px}}; height: {{sp.px}}; background: #4B4FCF; border-radius: 2px"></div>
+<span style="font-size: 12px; line-height: 16px; color: #616161">{{sp.label}}</span>
+</div>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; font-size: 12px; line-height: 16px">
+<span><strong style="font-weight: 600">Raio 8 px</strong> · cartões, painéis, diálogos, janela</span>
+<span><strong style="font-weight: 600">Raio 4 px</strong> · botões, campos, caixas de seleção, selos</span>
+<span><strong style="font-weight: 600">40 px</strong> · linha de tabela e item de nav (36 + 4)</span>
+<span><strong style="font-weight: 600">32 px</strong> · botões, busca, controle segmentado</span>
+<span><strong style="font-weight: 600">Borda 1 px</strong> · #000 5,8% claro / #000 20% escuro</span>
+<span><strong style="font-weight: 600">Margem da página</strong> · 24 px laterais, 28 px topo</span>
+</div>
+</div>
+</div>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1980}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const ic = { ok: 'M3.5 8.5l3 3 6-7', warn: 'M8 2.2L14.6 13.6H1.4zM8 6.6v3.2M8 11.9v.1', bad: 'M8 1.8a6.2 6.2 0 1 0 0 12.4A6.2 6.2 0 0 0 8 1.8zM8 4.9v3.8M8 11v.1' };
+    return {
+      tiles: [
+        { is32: true, is16: false, grid: 'grid4', title: '32 px · claro', note: 'Rosto simplificado, tampa única, touca e óculos' },
+        { is32: true, is16: false, grid: 'grid4d', title: '32 px · escuro', note: 'Contorno escuro de 1 px segura a silhueta' },
+        { is32: false, is16: true, grid: 'grid8', title: '16 px · claro', note: 'Sem rosto: lixeira, tampa e óculos' },
+        { is32: false, is16: true, grid: 'grid8d', title: '16 px · escuro', note: 'Aro claro dos óculos garante leitura' }
+      ],
+      themes: [
+        { name: 'Claro', mica: '#F3F3F3', card: '#FFFFFF', fg: '#1B1B1B', fg2: '#616161', fgHex: '#1B1B1B', fg2Hex: '#616161', stroke: '#E5E5E5', track: 'rgba(0,0,0,0.10)',
+          accent: '#4B4FCF', onAccent: '#FFFFFF', accentInfo: '#4B4FCF + branco · 6,3:1',
+          surfaces: [{ name: 'Mica', hex: '#F3F3F3', note: 'janela' }, { name: 'Camada', hex: '#F9F9F9', note: 'área de conteúdo' }, { name: 'Cartão', hex: '#FFFFFF', note: 'cartões' }],
+          states: [
+            { label: 'Seguro', fg: '#0F7B0F', bg: '#DFF6DD', ratio: '4,8:1', icon: ic.ok },
+            { label: 'Provável', fg: '#9D5D00', bg: '#FFF4CE', ratio: '4,8:1', icon: ic.warn },
+            { label: 'Verificar', fg: '#C42B1C', bg: '#FDE7E9', ratio: '4,8:1', icon: ic.bad }],
+          bars: [{ pct: '52%', color: '#4B4FCF', label: '52% · normal' }, { pct: '86%', color: '#9D5D00', label: '86% · atenção' }, { pct: '94%', color: '#C42B1C', label: '94% · quase cheio' }] },
+        { name: 'Escuro', mica: '#202020', card: '#2B2B2B', fg: '#FFFFFF', fg2: '#CFCFCF', fgHex: '#FFFFFF', fg2Hex: '#CFCFCF', stroke: '#3A3A3A', track: 'rgba(255,255,255,0.12)',
+          accent: '#A9ABFF', onAccent: '#16173D', accentInfo: '#A9ABFF + #16173D · 8,1:1',
+          surfaces: [{ name: 'Mica', hex: '#202020', note: 'janela' }, { name: 'Camada', hex: '#272727', note: 'área de conteúdo' }, { name: 'Cartão', hex: '#2B2B2B', note: 'cartões' }],
+          states: [
+            { label: 'Seguro', fg: '#6CCB5F', bg: '#393D1B', ratio: '5,6:1', icon: ic.ok },
+            { label: 'Provável', fg: '#FCE100', bg: '#433519', ratio: '9,0:1', icon: ic.warn },
+            { label: 'Verificar', fg: '#FF99A4', bg: '#442726', ratio: '6,6:1', icon: ic.bad }],
+          bars: [{ pct: '52%', color: '#A9ABFF', label: '52% · normal' }, { pct: '86%', color: '#FCE100', label: '86% · atenção' }, { pct: '94%', color: '#FF99A4', label: '94% · quase cheio' }] }
+      ],
+      data: [
+        { name: 'Vídeo', hex: '#C2569B', ratios: 'Claro 4,1:1 · escuro 3,4:1', warnColor: '#616161' },
+        { name: 'Imagem', hex: '#3B8BD4', ratios: 'Claro 3,6:1 · escuro 3,9:1', warnColor: '#616161' },
+        { name: 'Executável', hex: '#2AA5C0', ratios: 'Claro 2,9:1 ✕ · escuro 4,9:1', warnColor: '#C42B1C' },
+        { name: 'Compactado', hex: '#8A7552', ratios: 'Claro 4,4:1 · escuro 3,2:1', warnColor: '#616161' },
+        { name: 'Documento', hex: '#5E6E96', ratios: 'Claro 5,1:1 · escuro 2,8:1 ✕', warnColor: '#C42B1C' },
+        { name: 'Outros', hex: '#6F737B', ratios: 'Claro 4,8:1 · escuro 3,0:1', warnColor: '#616161' }
+      ],
+      type: [
+        { spec: 'Title · 28/36 · 600', size: '28px', lh: '36px', w: 600, sample: 'Programas' },
+        { spec: 'Subtitle · 20/28 · 600', size: '20px', lh: '28px', w: 600, sample: 'Espaço recuperável' },
+        { spec: 'Body Strong · 14/20 · 600', size: '14px', lh: '20px', w: 600, sample: 'Microsoft Teams (clássico)' },
+        { spec: 'Body · 14/20 · 400', size: '14px', lh: '20px', w: 400, sample: '412 GB usados de 476 GB' },
+        { spec: 'Caption · 12/16 · 400', size: '12px', lh: '16px', w: 400, sample: 'Instalado em 11/02/2024 · 846 MB' }
+      ],
+      space: [4, 8, 12, 16, 24, 32, 48].map((n) => ({ px: n + 'px', label: String(n) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

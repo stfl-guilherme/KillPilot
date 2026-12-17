@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>NavigationView do KillPilot</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<nav aria-label="Navegação principal" style="width: {{w}}px; height: {{h}}px; box-sizing: border-box; padding: 4px 0 8px; background: {{mica}}; color: {{fg}}; font-family: 'Segoe UI Variable Text','Segoe UI Variable','Segoe UI',system-ui,sans-serif; font-size: 14px; line-height: 20px; display: flex; flex-direction: column; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<button type="button" aria-label="Recolher menu" style="margin: 0 4px 4px; width: 40px; height: 36px; border: 0; border-radius: 4px; background: transparent; color: {{fg}}; display: flex; align-items: center; justify-content: center; padding: 0">
+<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg>
+</button>
+<sc-for list="{{top}}" as="it" hint-placeholder-count="6">
+<a href="{{it.href}}" aria-current="{{it.current}}" title="{{it.label}}" style="position: relative; margin: 0 4px; height: 36px; border-radius: 4px; background: {{it.bg}}; color: {{fg}}; text-decoration: none; display: flex; align-items: center; gap: 16px; padding: 0 {{padX}}px; font-weight: {{it.weight}}">
+<sc-if value="{{it.selected}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 0; top: 10px; width: 3px; height: 16px; border-radius: 2px; background: {{accent}}"></span></sc-if>
+<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="{{it.d}}"/></svg>
+<sc-if value="{{expanded}}" hint-placeholder-val="{{ true }}"><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{it.label}}</span></sc-if>
+</a>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px; border-top: 1px solid {{divider}}; padding-top: 8px">
+<sc-for list="{{bottom}}" as="it" hint-placeholder-count="2">
+<a href="{{it.href}}" title="{{it.label}}" style="position: relative; margin: 0 4px; height: 36px; border-radius: 4px; background: {{it.bg}}; color: {{fg}}; text-decoration: none; display: flex; align-items: center; gap: 16px; padding: 0 {{padX}}px">
+<sc-if value="{{it.selected}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 0; top: 10px; width: 3px; height: 16px; border-radius: 2px; background: {{accent}}"></span></sc-if>
+<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="{{it.d}}"/></svg>
+<sc-if value="{{expanded}}" hint-placeholder-val="{{ true }}"><span style="white-space: nowrap">{{it.label}}</span></sc-if>
+</a>
+</sc-for>
+</div>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"compact":{"editor":"boolean","default":false},"active":{"editor":"enum","options":["inicio","programas","store","extensoes","mapa","historico","config"],"default":"programas"},"h":{"editor":"int","default":752,"min":400,"max":1200},"$preview":{"width":240,"height":752}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = !!this.props.dark;
+    const compact = !!this.props.compact;
+    const active = this.props.active ?? 'programas';
+    const sel = dark ? 'rgba(255,255,255,0.0605)' : 'rgba(0,0,0,0.0373)';
+    const suf = compact ? '-1024' : (dark ? '-Escuro' : '');
+    const hrefs = { inicio: 'Painel' + suf + '.dc.html', programas: 'Programas' + suf + '.dc.html' };
+    if (!suf) Object.assign(hrefs, { store: 'Store.dc.html', extensoes: 'Extensoes.dc.html', mapa: 'Mapa.dc.html', historico: 'Historico.dc.html', config: 'Config.dc.html' });
+    const mk = (id, label, d) => ({ id, label, d, href: hrefs[id] || '#', selected: id === active, current: id === active ? 'page' : 'false', bg: id === active ? sel : 'transparent', weight: id === active ? 600 : 400 });
+    return {
+      w: compact ? 48 : 240,
+      h: this.props.h ?? 752,
+      padX: compact ? 12 : 12,
+      expanded: !compact,
+      mica: dark ? '#202020' : '#F3F3F3',
+      fg: dark ? '#FFFFFF' : '#1B1B1B',
+      divider: dark ? 'rgba(255,255,255,0.0837)' : 'rgba(0,0,0,0.0803)',
+      accent: dark ? '#A9ABFF' : '#4B4FCF',
+      top: [
+        mk('inicio', 'Início', 'M2.5 7.2L8 2.5l5.5 4.7V13a.5.5 0 0 1-.5.5H10V9.5H6v4H3a.5.5 0 0 1-.5-.5z'),
+        mk('programas', 'Programas', 'M2.5 2.5h4.5v4.5H2.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5H2.5zM9 9h4.5v4.5H9z'),
+        mk('store', 'Apps da Store', 'M3 5.5h10l-.7 8a1 1 0 0 1-1 .9H4.7a1 1 0 0 1-1-.9zM5.5 5.5v-1a2.5 2.5 0 0 1 5 0v1'),
+        mk('extensoes', 'Extensões', 'M3 4.5h3a1.5 1.5 0 1 1 3 0h3v3a1.5 1.5 0 1 1 0 3v3H9a1.5 1.5 0 1 0-3 0H3v-3a1.5 1.5 0 1 0 0-3z'),
+        mk('mapa', 'Mapa de discos', 'M2.5 2.5h11v11h-11zM8.5 2.5v11M8.5 7.5h5M2.5 9.5h6'),
+        mk('historico', 'Histórico e quarentena', 'M2.8 8a5.2 5.2 0 1 0 1.5-3.7M2.5 2.5V5H5M8 5v3.2l2.2 1.4')
+      ],
+      bottom: [
+        mk('config', 'Configurações', 'M8 5.8a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4zM6.9 1.8h2.2l.4 1.8 1.2.7 1.8-.6 1.1 1.9-1.4 1.2v1.4l1.4 1.2-1.1 1.9-1.8-.6-1.2.7-.4 1.8H6.9l-.4-1.8-1.2-.7-1.8.6-1.1-1.9 1.4-1.2V7.3L1.4 6.1l1.1-1.9 1.8.6 1.2-.7z')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

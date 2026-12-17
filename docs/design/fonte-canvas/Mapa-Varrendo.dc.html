@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>KillPilot — Mapa de discos, varredura</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.kl{--mica:#F3F3F3;--layer:#F9F9F9;--card:#FFFFFF;--panel:#FCFCFC;--info:#F6F6F6;--fg:#1B1B1B;--fg2:#616161;--fg3:#8A8A8A;--fg3b:#5C5C5C;--acc:#4B4FCF;--onacc:#FFFFFF;--recbg:#E9EAF9;--recfg:#3A3DB0;--ok:#0F7B0F;--okbg:#DFF6DD;--warn:#9D5D00;--warnbg:#FFF4CE;--bad:#C42B1C;--badbg:#FDE7E9;--tilebg:#E6E6EC;--tilefg:#3D3D45;--winstroke:#C8C8C8;--ink:0,0,0}
+.kd{--mica:#202020;--layer:#272727;--card:#2B2B2B;--panel:#2C2C2C;--info:#323232;--fg:#FFFFFF;--fg2:#CFCFCF;--fg3:#9A9A9A;--fg3b:#CFCFCF;--acc:#A9ABFF;--onacc:#16173D;--recbg:#3F404D;--recfg:#A9ABFF;--ok:#6CCB5F;--okbg:#393D1B;--warn:#FCE100;--warnbg:#433519;--bad:#FF99A4;--badbg:#442726;--tilebg:#3D3D45;--tilefg:#E6E6EC;--winstroke:#3A3A3A;--ink:255,255,255}
+.k-card{background:var(--card);border:1px solid rgba(var(--ink),.0578);border-radius:8px}
+.k-btn{height:32px;box-sizing:border-box;border-radius:4px;border:1px solid rgba(var(--ink),.0578);border-bottom-color:rgba(var(--ink),.1622);background:var(--card);color:var(--fg);font:inherit;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap;cursor:pointer}
+.k-acc{background:var(--acc);color:var(--onacc);border-color:rgba(255,255,255,.08)}.k-sub{background:transparent;border-color:transparent}.k-dis{background:rgba(var(--ink),.0373);color:var(--fg3);border-color:transparent}.k-red{color:var(--bad)}
+.k-cap{font-size:12px;line-height:16px;color:var(--fg2)}.k-bs{font-weight:600}.k-link{color:var(--acc);text-decoration:none}
+.k-h1{margin:0;font-size:28px;line-height:36px;font-weight:600}.k-h2{margin:0;font-size:20px;line-height:28px;font-weight:600}.k-h3{margin:0;font-size:14px;line-height:20px;font-weight:600}
+.k-badge{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:4px;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;flex:none}
+.k-ok{color:var(--ok);background:var(--okbg)}.k-warn{color:var(--warn);background:var(--warnbg)}.k-bad{color:var(--bad);background:var(--badbg)}.k-rec{color:var(--recfg);background:var(--recbg)}.k-neu{color:var(--fg);background:rgba(var(--ink),.06)}
+.k-cb{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;box-sizing:border-box;border-radius:4px;border:1px solid rgba(var(--ink),.6063);background:rgba(var(--ink),.024);color:var(--onacc);flex:none}.k-cb.k-on{background:var(--acc);border-color:var(--acc)}
+.k-tile{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:4px;font-size:12px;font-weight:600;background:var(--tilebg);color:var(--tilefg);flex:none}
+.k-mono{font-family:'Cascadia Mono',Consolas,monospace;font-size:12px;line-height:16px}
+.k-bar{height:4px;border-radius:2px;background:rgba(var(--ink),.10);overflow:hidden}.k-bar>span{display:block;height:4px;border-radius:2px;background:var(--acc)}
+.k-info{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-radius:8px;border:1px solid rgba(var(--ink),.0578);background:var(--info)}
+.k-tg{display:inline-block;width:40px;height:20px;box-sizing:border-box;border-radius:10px;border:1px solid rgba(var(--ink),.6063);background:rgba(var(--ink),.024);position:relative;flex:none}.k-tg::after{content:'';position:absolute;left:4px;top:4px;width:10px;height:10px;border-radius:5px;background:var(--fg3b)}.k-tg.k-on{background:var(--acc);border-color:var(--acc)}.k-tg.k-on::after{left:23px;top:3px;width:12px;height:12px;border-radius:6px;background:var(--card)}
+.k-smoke{position:absolute;inset:0;background:rgba(0,0,0,.3)}
+.k-dlg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--card);border-radius:8px;border:1px solid rgba(var(--ink),.1);box-shadow:0 32px 64px rgba(0,0,0,.28),0 2px 21px rgba(0,0,0,.22);overflow:hidden;color:var(--fg)}
+.k-foot{background:var(--mica);border-top:1px solid rgba(var(--ink),.0578);padding:24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.k-row{height:40px;display:flex;align-items:center;gap:12px;padding:0 12px;border-bottom:1px solid rgba(var(--ink),.04)}
+.k-sk{background:rgba(var(--ink),.07);border-radius:4px}
+.k-hatch{background-image:repeating-linear-gradient(135deg,rgba(157,93,0,.6) 0 2px,transparent 2px 7px)}
+.m{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;font-size:14px;line-height:20px}
+.m th{height:36px;padding:0 12px;text-align:left;font-weight:400;font-size:12px;color:var(--fg2);border-bottom:1px solid rgba(var(--ink),.08)}
+.m td{height:40px;padding:0 12px;border-bottom:1px solid rgba(var(--ink),.04);white-space:nowrap}
+.m tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<dc-import name="Mapa" view="varrendo" hint-size="1280px,800px"></dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

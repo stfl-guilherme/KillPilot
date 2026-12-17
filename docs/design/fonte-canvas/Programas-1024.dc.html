@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>KillPilot — Programas em 1024×700</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;table-layout:fixed;font-size:14px;line-height:20px}
+.t th{height:40px;padding:0 10px;text-align:left;font-weight:400;font-size:12px;white-space:nowrap}
+.t td{height:40px;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lt .t th{color:#616161;border-bottom:1px solid rgba(0,0,0,.08)}.dk .t th{color:#CFCFCF;border-bottom:1px solid rgba(255,255,255,.08)}
+.lt .t td{border-bottom:1px solid rgba(0,0,0,.04)}.dk .t td{border-bottom:1px solid rgba(255,255,255,.05)}
+.lt .t td.sec{color:#616161}.dk .t td.sec{color:#CFCFCF}
+.lt .t td.sel{background:rgba(75,79,207,.08)}.dk .t td.sel{background:rgba(169,171,255,.12)}
+.t td.cur{font-weight:600}
+.cb{display:flex;align-items:center;justify-content:center;width:20px;height:20px;box-sizing:border-box;border-radius:4px}
+.lt .cb{border:1px solid rgba(0,0,0,.6063);background:rgba(0,0,0,.024)}.dk .cb{border:1px solid rgba(255,255,255,.5442);background:rgba(0,0,0,.1)}
+.lt .cb.on{background:#4B4FCF;border-color:#4B4FCF;color:#FFF}.dk .cb.on{background:#A9ABFF;border-color:#A9ABFF;color:#16173D}
+.tile{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:4px;font-size:12px;font-weight:600;flex:none}
+.lt .tile{background:#E6E6EC;color:#3D3D45}.dk .tile{background:#3D3D45;color:#E6E6EC}
+.nm{display:flex;align-items:center;gap:10px;min-width:0}.nm>span:last-child{overflow:hidden;text-overflow:ellipsis}
+.mono{font-family:'Cascadia Mono',Consolas,monospace;font-size:12px;line-height:16px;word-break:break-all}
+</style>
+</helmet>
+<dc-import name="Programas" narrow="{{ true }}" hint-size="1024px,700px"></dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1024,"height":700}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

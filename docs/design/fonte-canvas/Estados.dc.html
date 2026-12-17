@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>KillPilot — Estados vazio, carregando e erro</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.kl{--mica:#F3F3F3;--layer:#F9F9F9;--card:#FFFFFF;--panel:#FCFCFC;--info:#F6F6F6;--fg:#1B1B1B;--fg2:#616161;--fg3:#8A8A8A;--fg3b:#5C5C5C;--acc:#4B4FCF;--onacc:#FFFFFF;--recbg:#E9EAF9;--recfg:#3A3DB0;--ok:#0F7B0F;--okbg:#DFF6DD;--warn:#9D5D00;--warnbg:#FFF4CE;--bad:#C42B1C;--badbg:#FDE7E9;--tilebg:#E6E6EC;--tilefg:#3D3D45;--winstroke:#C8C8C8;--ink:0,0,0}
+.kd{--mica:#202020;--layer:#272727;--card:#2B2B2B;--panel:#2C2C2C;--info:#323232;--fg:#FFFFFF;--fg2:#CFCFCF;--fg3:#9A9A9A;--fg3b:#CFCFCF;--acc:#A9ABFF;--onacc:#16173D;--recbg:#3F404D;--recfg:#A9ABFF;--ok:#6CCB5F;--okbg:#393D1B;--warn:#FCE100;--warnbg:#433519;--bad:#FF99A4;--badbg:#442726;--tilebg:#3D3D45;--tilefg:#E6E6EC;--winstroke:#3A3A3A;--ink:255,255,255}
+.k-card{background:var(--card);border:1px solid rgba(var(--ink),.0578);border-radius:8px}
+.k-btn{height:32px;box-sizing:border-box;border-radius:4px;border:1px solid rgba(var(--ink),.0578);border-bottom-color:rgba(var(--ink),.1622);background:var(--card);color:var(--fg);font:inherit;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap;cursor:pointer}
+.k-acc{background:var(--acc);color:var(--onacc);border-color:rgba(255,255,255,.08)}.k-sub{background:transparent;border-color:transparent}.k-dis{background:rgba(var(--ink),.0373);color:var(--fg3);border-color:transparent}.k-red{color:var(--bad)}
+.k-cap{font-size:12px;line-height:16px;color:var(--fg2)}.k-bs{font-weight:600}.k-link{color:var(--acc);text-decoration:none}
+.k-h1{margin:0;font-size:28px;line-height:36px;font-weight:600}.k-h2{margin:0;font-size:20px;line-height:28px;font-weight:600}.k-h3{margin:0;font-size:14px;line-height:20px;font-weight:600}
+.k-badge{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:4px;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;flex:none}
+.k-ok{color:var(--ok);background:var(--okbg)}.k-warn{color:var(--warn);background:var(--warnbg)}.k-bad{color:var(--bad);background:var(--badbg)}.k-rec{color:var(--recfg);background:var(--recbg)}.k-neu{color:var(--fg);background:rgba(var(--ink),.06)}
+.k-cb{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;box-sizing:border-box;border-radius:4px;border:1px solid rgba(var(--ink),.6063);background:rgba(var(--ink),.024);color:var(--onacc);flex:none}.k-cb.k-on{background:var(--acc);border-color:var(--acc)}
+.k-tile{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:4px;font-size:12px;font-weight:600;background:var(--tilebg);color:var(--tilefg);flex:none}
+.k-mono{font-family:'Cascadia Mono',Consolas,monospace;font-size:12px;line-height:16px}
+.k-bar{height:4px;border-radius:2px;background:rgba(var(--ink),.10);overflow:hidden}.k-bar>span{display:block;height:4px;border-radius:2px;background:var(--acc)}
+.k-info{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-radius:8px;border:1px solid rgba(var(--ink),.0578);background:var(--info)}
+.k-tg{display:inline-block;width:40px;height:20px;box-sizing:border-box;border-radius:10px;border:1px solid rgba(var(--ink),.6063);background:rgba(var(--ink),.024);position:relative;flex:none}.k-tg::after{content:'';position:absolute;left:4px;top:4px;width:10px;height:10px;border-radius:5px;background:var(--fg3b)}.k-tg.k-on{background:var(--acc);border-color:var(--acc)}.k-tg.k-on::after{left:23px;top:3px;width:12px;height:12px;border-radius:6px;background:var(--card)}
+.k-smoke{position:absolute;inset:0;background:rgba(0,0,0,.3)}
+.k-dlg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--card);border-radius:8px;border:1px solid rgba(var(--ink),.1);box-shadow:0 32px 64px rgba(0,0,0,.28),0 2px 21px rgba(0,0,0,.22);overflow:hidden;color:var(--fg)}
+.k-foot{background:var(--mica);border-top:1px solid rgba(var(--ink),.0578);padding:24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.k-row{height:40px;display:flex;align-items:center;gap:12px;padding:0 12px;border-bottom:1px solid rgba(var(--ink),.04)}
+.k-sk{background:rgba(var(--ink),.07);border-radius:4px}
+</style>
+</helmet>
+<div class="{{th}}" style="width: 1560px; box-sizing: border-box; padding: 56px; background: var(--mica); color: var(--fg); font-family: 'Segoe UI Variable Text','Segoe UI Variable','Segoe UI',system-ui,sans-serif; font-size: 14px; line-height: 20px; display: flex; flex-direction: column; gap: 16px">
+<header style="display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px">
+<h1 class="k-h1">Estados das telas</h1>
+<p style="margin: 0; color: var(--fg2)">Cada célula mostra a área de conteúdo da tela nesse estado. O personagem só aparece no vazio; nunca em erro.</p>
+</header>
+<div style="display: grid; grid-template-columns: 200px repeat(3, minmax(0, 1fr)); gap: 16px">
+<span></span><h2 class="k-h2">Vazio</h2><h2 class="k-h2">Carregando</h2><h2 class="k-h2">Erro</h2>
+</div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="9">
+<div style="display: grid; grid-template-columns: 200px repeat(3, minmax(0, 1fr)); gap: 16px">
+<div style="display: flex; flex-direction: column; justify-content: center; gap: 2px"><strong class="k-bs">{{r.n}}. {{r.name}}</strong><span class="k-cap">{{r.note}}</span></div>
+<sc-for list="{{r.cells}}" as="c" hint-placeholder-count="3">
+<div class="k-card" style="height: 216px; box-sizing: border-box; padding: 20px; background: var(--layer); display: flex; flex-direction: column; justify-content: center; gap: 10px; overflow: hidden">
+<sc-if value="{{c.empty}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px">
+<img src="/_blob/e0370827f4f2809cb9445bbd3984c7a3" alt="" style="width: 64px; height: 64px">
+<strong class="k-bs">{{c.t}}</strong><span class="k-cap">{{c.x}}</span>
+<sc-if value="{{c.hasBtn}}" hint-placeholder-val="{{ true }}"><button type="button" class="k-btn" style="margin-top: 4px">{{c.btn}}</button></sc-if>
+</div>
+</sc-if>
+<sc-if value="{{c.rowsSk}}" hint-placeholder-val="{{ false }}">
+<div role="status" aria-label="Carregando" style="display: flex; flex-direction: column; gap: 14px">
+<sc-for list="{{skRows}}" as="s" hint-placeholder-count="4"><div style="display: flex; align-items: center; gap: 12px"><span class="k-sk" style="width: 20px; height: 20px"></span><span class="k-sk" style="height: 12px; width: {{s.a}}"></span><span style="flex: 1"></span><span class="k-sk" style="height: 12px; width: {{s.b}}"></span></div></sc-for>
+<span class="k-cap">{{c.t}}</span>
+</div>
+</sc-if>
+<sc-if value="{{c.cardsSk}}" hint-placeholder-val="{{ false }}">
+<div role="status" aria-label="Carregando" style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px"><sc-for list="{{skCards}}" as="s" hint-placeholder-count="3"><div class="k-card" style="padding: 10px; display: flex; flex-direction: column; gap: 8px"><span class="k-sk" style="height: 10px; width: 70%"></span><span class="k-sk" style="height: 6px"></span><span class="k-sk" style="height: 10px; width: 45%"></span></div></sc-for></div>
+<span class="k-cap">{{c.t}}</span>
+</div>
+</sc-if>
+<sc-if value="{{c.ring}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px">
+<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" style="stroke: rgba(var(--ink),0.1)" stroke-width="3"></circle><path d="M16 3a13 13 0 0 1 13 13" fill="none" style="stroke: var(--acc)" stroke-width="3" stroke-linecap="round"></path></svg>
+<strong class="k-bs">{{c.t}}</strong><span class="k-cap">{{c.x}}</span>
+</div>
+</sc-if>
+<sc-if value="{{c.bar}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between"><strong class="k-bs">{{c.t}}</strong><span class="k-cap">61%</span></div>
+<div class="k-bar"><span style="width: 61%"></span></div>
+<span class="k-cap">{{c.x}}</span>
+</div>
+</sc-if>
+<sc-if value="{{c.err}}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: 8px; background: {{c.bg}}"><span style="color: {{c.fg}}; padding-top: 2px"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{c.icon}}"></path></svg></span><span style="display: flex; flex-direction: column; gap: 2px"><strong class="k-bs">{{c.t}}</strong><span class="k-cap" style="color: var(--fg)">{{c.x}}</span></span></div>
+<div style="display: flex; gap: 8px"><button type="button" class="k-btn">{{c.btn}}</button><sc-if value="{{c.hasBtn2}}" hint-placeholder-val="{{ false }}"><button type="button" class="k-btn k-sub">{{c.btn2}}</button></sc-if></div>
+</div>
+</sc-if>
+<sc-if value="{{c.na}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px"><span class="k-cap" style="font-weight: 600">Não se aplica</span><span class="k-cap">{{c.x}}</span></div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":1560,"height":2340}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = !!this.props.dark, th = dark ? 'kd' : 'kl';
+    const bad = 'M8 1.8a6.2 6.2 0 1 0 0 12.4A6.2 6.2 0 0 0 8 1.8zM8 4.9v3.8M8 11v.1', warn = 'M8 2.2L14.6 13.6H1.4zM8 6.6v3.2M8 11.9v.1';
+    const base = { empty: false, rowsSk: false, cardsSk: false, ring: false, bar: false, err: false, na: false, hasBtn: false, hasBtn2: false };
+    const E = (t, x, btn) => ({ ...base, empty: true, t, x, btn, hasBtn: !!btn });
+    const L = (kind, t, x) => ({ ...base, [kind]: true, t, x: x || '' });
+    const X = (t, x, btn, btn2, w) => ({ ...base, err: true, t, x, btn, btn2, hasBtn2: !!btn2, bg: w ? 'var(--warnbg)' : 'var(--badbg)', fg: w ? 'var(--warn)' : 'var(--bad)', icon: w ? warn : bad });
+    const N = (x) => ({ ...base, na: true, x });
+    const row = (n, name, note, cells) => ({ n, name, note, cells });
+    return { dark, th, 
+      skRows: ['62%', '48%', '70%', '40%'].map((a, k) => ({ a, b: ['12%', '10%', '14%', '9%'][k] })),
+      skCards: [1, 2, 3],
+      rows: [
+        row(1, 'Painel inicial', 'Primeira abertura', [E('Ainda não verificamos seu PC', 'A primeira verificação leva cerca de 1 minuto.', 'Verificar agora'), L('cardsSk', 'Lendo discos e programas…'), X('Não foi possível ler o disco E:', 'O pendrive foi removido ou está em uso. Os outros discos estão ok.', 'Tentar de novo')]),
+        row(2, 'Programas', 'Busca sem resultado', [E('Nenhum programa com “photoshop”', 'Confira a grafia ou limpe os filtros.', 'Limpar busca e filtros'), L('rowsSk', 'Lendo a lista do Windows…'), X('Não foi possível ler a lista de programas', 'O registro do Windows recusou o acesso a uma das listas. Os programas por usuário aparecem normalmente.', 'Tentar de novo', 'Copiar detalhes')]),
+        row(3, 'Desinstalação', 'Etapa de resíduos', [E('Nenhum resíduo encontrado', 'O desinstalador do Zoom limpou tudo sozinho.', 'Concluir'), L('ring', 'Procurando resíduos…', 'Pastas, registro, serviços e tarefas agendadas'), X('O desinstalador do Teams falhou', 'Código de saída 1603. Nada deste programa foi movido para a quarentena.', 'Tentar de novo', 'Pular este programa')]),
+        row(4, 'Mapa · resumo', 'Por unidade', [E('Unidade vazia', 'O pendrive E: não tem arquivos.', ''), L('ring', 'Calculando categorias de C:…', 'Leva menos de 1 minuto em SSD'), X('Algumas pastas não foram lidas', '11 pastas do sistema negaram acesso. O total pode estar até 2,3 GB abaixo do real.', 'Varrer como administrador', '', true)]),
+        row(5, 'Mapa · treemap', 'Dentro de uma pasta', [E('Esta pasta está vazia', 'Nada ocupa espaço aqui.', 'Voltar para Local'), L('bar', 'Varrendo C:…', '1.204.332 arquivos lidos · o mapa se completa enquanto lê'), X('A varredura parou', 'O disco D: foi desconectado durante a leitura.', 'Varrer de novo')]),
+        row(6, 'Apps da Store', 'Lista de instalados', [E('Nenhum app removível', 'Só restaram apps do sistema, que o KillPilot protege.', ''), L('rowsSk', 'Lendo pacotes da Store…'), X('Não foi possível remover o WhatsApp', 'O app está aberto. Feche-o e tente de novo.', 'Tentar de novo')]),
+        row(7, 'Extensões', 'Aba de um navegador', [E('Nenhuma extensão no Brave', 'Ou o Brave não está instalado neste PC.', ''), L('rowsSk', 'Lendo perfis do Chrome…'), X('Não foi possível ler o perfil Trabalho', 'O arquivo de preferências está bloqueado por outro programa.', 'Tentar de novo')]),
+        row(8, 'Histórico e quarentena', 'Linha do tempo', [E('Nada no histórico ainda', 'Cada desinstalação aparece aqui, com 30 dias para voltar atrás.', 'Ir para Programas'), L('rowsSk', 'Abrindo a quarentena…'), X('2 de 12 itens não foram restaurados', 'As pastas já existem no destino. Os outros 10 voltaram.', 'Ver os 2 itens', 'Substituir')])
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
