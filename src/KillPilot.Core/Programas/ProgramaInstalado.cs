@@ -11,5 +11,6 @@ public sealed record ProgramaInstalado(
     string? LocalInstalacao,
     string? ComandoDesinstalar,
     string? ComandoDesinstalarSilencioso,
+    string? IconeExibicao,
     OrigemRegistro Origem,
     string CaminhoChave);

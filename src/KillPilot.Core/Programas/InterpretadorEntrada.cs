@@ -55,6 +55,7 @@ public static class InterpretadorEntrada
             LocalInstalacao: Texto(lerValor("InstallLocation")),
             ComandoDesinstalar: desinstalar,
             ComandoDesinstalarSilencioso: Texto(lerValor("QuietUninstallString")),
+            IconeExibicao: Texto(lerValor("DisplayIcon")),
             Origem: origem,
             CaminhoChave: caminhoChave);
     }
