@@ -24,19 +24,32 @@ permissões ou configurações do repositório no GitHub.
 - O usuário é júnior: explicar em português do Brasil a lógica das decisões
   importantes, curto e direto. Ser crítico e verificar APIs antes de depender delas.
 - Ao mudar algo existente, dizer exatamente o que muda; não reescrever arquivos inteiros.
+- Fazer sozinho tudo o que for possível. O usuário só faz o estritamente necessário:
+  aprovar UAC, reiniciar, abrir/fechar o Windows Sandbox, aprovar as regras de resíduos
+  e publicar a release. O meu terminal não é elevado: nada que precise de administrador
+  roda por mim; vira script (em `scripts/`) que o usuário roda, gravando o resultado em
+  `resultados\` (fora do git), que eu leio direto da pasta.
 - Seguir pelos marcos sem parar para revisão. Commits direto na `main`, sem
   branches nem PRs, e sem coautoria. Um ou mais commits por marco, com mensagens claras.
-- Ao fim de cada marco, resumir no chat o "Como testar" passo a passo e o que ficou pendente.
-- Lembrar, nos passos de teste, que remoção real só em máquina virtual.
+- Uma tag git por marco concluído (`v1-marco-5`, `v1-marco-6`...), para voltar a qualquer ponto.
+- Ao fim de cada marco, resumir no chat o que foi feito e o que ficou pendente.
+- Remoção real só no Windows Sandbox, nunca no PC do usuário. Dizer isso em todo roteiro de teste.
+- Antes de começar a primeira remoção real, revisão independente (subagente de contexto novo) de
+  `OperacoesDestrutivas` e das regras de resíduos; corrigir os achados e listá-los no relato.
+- Testes de ponta a ponta (remoção real) são testes no projeto de testes, usando o Core, e só
+  rodam com a detecção de Sandbox positiva. Não existe modo sem interface de remoção no app distribuído.
 
 ### Paradas obrigatórias (parar e chamar o usuário)
 
-1. Prova de conceito do marco 1 falhar (registro não alterado de verdade ou virtualizado).
-2. Marco 3: mostrar as regras de classificação Seguro/Provável/Verificar e esperar aprovação antes de implementar.
-3. Antes do marco 5 (primeira remoção real): lembrar de preparar a VM e esperar confirmação.
-4. Qualquer coisa que contradiga o prompt ou a documentação, mude a arquitetura,
-   adicione dependência fora das combinadas, instale software, altere
-   configurações do Windows ou mexa nas configurações do repositório no GitHub.
+1. Quando o usuário precisar rodar um script como administrador, reiniciar ou abrir o Sandbox:
+   dar o comando exato e o que ele deve ver.
+2. Prova de conceito falhar (registro não alterado de verdade ou virtualizado), ou a detecção de
+   Sandbox não ser confirmada no primeiro uso.
+3. Aprovação das regras de resíduos: antes da primeira remoção real, gerar `docs/RESUMO-REGRAS.md`
+   (no máximo uma página) e esperar a aprovação do usuário.
+4. Qualquer operação destrutiva fora do Sandbox, mudança de arquitetura, dependência nova, instalação
+   de software no host, mudança de configuração do Windows ou do repositório no GitHub.
+5. Release: criar a v1.0 só como RASCUNHO (zip, `.sha256` e notas). O usuário publica.
 
 ## Decisões fixas
 

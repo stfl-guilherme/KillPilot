@@ -52,7 +52,10 @@ if (-not $SemTestes) {
 
 Write-Host '3/3 Compactando...' -ForegroundColor Cyan
 Compress-Archive -Path (Join-Path $saida 'publish\*') -DestinationPath $zip -CompressionLevel Optimal
-$hash = (Get-FileHash $zip -Algorithm SHA256).Hash
+$commit = (git -C $raiz rev-parse --short HEAD 2>$null)
+$sujo = if (git -C $raiz status --porcelain 2>$null) { ' (com alterações não commitadas)' } else { '' }
+Set-Content (Join-Path $saida 'publish\VERSAO.txt') "$commit$sujo versão=$Versao" -Encoding ascii
+$1 -Algorithm SHA256).Hash
 "$hash  $(Split-Path $zip -Leaf)" | Set-Content "$zip.sha256" -Encoding ascii
 
 $tamanho = '{0:N1} MB' -f ((Get-Item $zip).Length / 1MB)

@@ -39,7 +39,7 @@ if (-not (Get-ChildItem (Join-Path $raiz 'artifacts') -Filter 'KillPilot-*.zip' 
 }
 if ($falta) { $falta | ForEach-Object { Write-Host $_ -ForegroundColor Yellow }; exit 1 }
 
-New-Item -ItemType Directory -Force (Join-Path $raiz 'sandbox\resultados') | Out-Null
+New-Item -ItemType Directory -Force (Join-Path $raiz 'resultados\sandbox') | Out-Null
 
 $rede = if ($ComRede) { 'Default' } else { 'Disable' }
 $xml = (Get-Content $modelo -Raw -Encoding UTF8).Replace('__RAIZ__', [Security.SecurityElement]::Escape($raiz)).Replace('__REDE__', $rede)

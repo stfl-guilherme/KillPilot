@@ -139,5 +139,20 @@ $area = [Environment]::GetFolderPath('Desktop')
 Set-Content (Join-Path $area 'COPIAR-RESULTADOS.cmd') -Encoding ASCII -Value "@echo off`r`npowershell.exe -NoProfile -ExecutionPolicy Bypass -File $entrada\scripts\copiar-resultados.ps1`r`npause"
 Set-Content (Join-Path $area 'RODAR-TESTES.cmd') -Encoding ASCII -Value "@echo off`r`npowershell.exe -NoProfile -ExecutionPolicy Bypass -File $entrada\scripts\rodar-testes.ps1"
 
-Registrar 'Preparação concluída. LEMBRETE: fechar o Sandbox apaga tudo; use COPIAR-RESULTADOS antes.'
-if (Test-Path "$destino\app") { Start-Process explorer.exe "$destino\app" }
+Registrar 'Preparação concluída. Rodando a suíte de testes como administrador (aprove o UAC se aparecer)...'
+
+# ---------------------------------------------------------------- 5) testes automáticos e resultados
+if ($zipOk) {
+    try { & "$entrada\scripts\rodar-testes.ps1" -Automatico } catch { Registrar "Falha ao rodar os testes: $($_.Exception.Message)" 'ERRO' }
+} else {
+    Registrar 'Testes não rodaram: pacote não confirmado.' 'ERRO'
+}
+try { & "$entrada\scripts\copiar-resultados.ps1" } catch { Registrar "Falha ao copiar resultados: $($_.Exception.Message)" 'ERRO' }
+
+Registrar 'CONCLUÍDO. Tudo foi gravado em C:\KillPilotResultados (resultados\sandbox no seu PC).'
+Set-Content (Join-Path $resultados 'CONCLUIDO.txt') -Value ("Concluído em {0:yyyy-MM-dd HH:mm:ss}" -f (Get-Date)) -Encoding UTF8
+Write-Host ''
+Write-Host '==============================================' -ForegroundColor Green
+Write-Host '   CONCLUÍDO, pode fechar o Sandbox.'           -ForegroundColor Green
+Write-Host '==============================================' -ForegroundColor Green
+Start-Sleep -Seconds 3600

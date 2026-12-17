@@ -16,9 +16,16 @@ public partial class App : Application
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
-        var modoIsolado = Environment.GetCommandLineArgs()
-            .Any(a => string.Equals(a, ArgumentoTestarPontoRestauracao, StringComparison.OrdinalIgnoreCase));
+        var linha = Environment.GetCommandLineArgs();
 
+        // Modos de verificação sem janela (--poc ou --testar-ponto-restauracao, com --saida arquivo.json).
+        if (ModoSemJanela.TentarExecutar(linha) is { } codigo)
+        {
+            Environment.Exit(codigo);
+            return;
+        }
+
+        var modoIsolado = linha.Any(a => string.Equals(a, ArgumentoTestarPontoRestauracao, StringComparison.OrdinalIgnoreCase));
         _janela = modoIsolado ? new TestePontoRestauracaoWindow() : new MainWindow();
         _janela.Activate();
     }

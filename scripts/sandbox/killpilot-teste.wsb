@@ -7,7 +7,7 @@
     C:\KillPilotEntrada\instaladores  SOMENTE LEITURA  (sandbox\instaladores)
     C:\KillPilotEntrada\pacote        SOMENTE LEITURA  (artifacts: o .zip do publicar.ps1 e o .sha256)
     C:\KillPilotEntrada\scripts       SOMENTE LEITURA  (scripts\sandbox)
-    C:\KillPilotResultados            GRAVÁVEL         (sandbox\resultados, fora do git)
+    C:\KillPilotResultados            GRAVÁVEL         (resultados\sandbox, fora do git)
 
   AVISO: ao fechar o Sandbox, TUDO dentro dele é apagado. Só o que estiver em C:\KillPilotResultados
   (pasta gravável) sobrevive. Rode COPIAR-RESULTADOS na área de trabalho antes de fechar.
@@ -36,7 +36,7 @@
       <ReadOnly>true</ReadOnly>
     </MappedFolder>
     <MappedFolder>
-      <HostFolder>__RAIZ__\sandbox\resultados</HostFolder>
+      <HostFolder>__RAIZ__\resultados\sandbox</HostFolder>
       <SandboxFolder>C:\KillPilotResultados</SandboxFolder>
       <ReadOnly>false</ReadOnly>
     </MappedFolder>

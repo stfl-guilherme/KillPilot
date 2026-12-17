@@ -43,3 +43,4 @@ Desktop.ini
 
 # Teste no Windows Sandbox (instaladores e resultados ficam fora do git)
 /sandbox/
+/resultados/
