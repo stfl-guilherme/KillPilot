@@ -17,7 +17,7 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$Versao = (Get-Date -Format 'yyyyMMdd-HHmm'),
+    [string]$Versao = ('0.1.0-' + (Get-Date -Format 'yyyyMMdd-HHmm')),
     [string]$Configuracao = 'Release',
     [switch]$SemTestes
 )
