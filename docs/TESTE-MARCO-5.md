@@ -103,6 +103,18 @@ Ele pede elevação, roda tudo e depois só o teste de ACL, e grava `testes-comp
 - [ ] O script termina com `ACL: PASSOU de verdade (0 ignorados, 0 falhas).` Se aparecer
   `[SKIP] requer administrador`, o teste **não passou**: não estava elevado. Repita.
 
+**Como a suíte se protege:** os testes com caminhos reais do sistema (Windows, System32, `HKLM\SOFTWARE`...)
+usam um **executor falso** que falha se for chamado, então não alteram nada nem elevados. Os testes que usam o
+**executor real** (movem e apagam de verdade, só em pastas temporárias e chaves `KillPilotTeste-*`) são
+**pulados com a mensagem "elevado fora do Sandbox"** se a suíte rodar como administrador fora do Windows
+Sandbox. O Sandbox é detectado por dois sinais juntos: usuário atual `WDAGUtilityAccount` **e** firmware
+`Microsoft Corporation / Virtual Machine`.
+
+- [ ] No `preparacao.log`, a linha "Sinais que os testes usam para detectar o Sandbox" mostra
+  `usuário=WDAGUtilityAccount; firmware=Microsoft Corporation/Virtual Machine`.
+- [ ] No `testes-completo.txt` **não** aparece "elevado fora do Sandbox". Se aparecer, a detecção falhou
+  (o erro é para o lado seguro: nada é apagado, mas os testes reais não rodaram). Me envie os sinais.
+
 ### 4.2 No seu PC (host), elevado: ponto de restauração, caminho de sucesso
 
 Modo isolado do app: só cria o ponto e mostra o resultado, **sem varrer nem remover nada**.

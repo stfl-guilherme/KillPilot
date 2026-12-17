@@ -42,6 +42,14 @@ Antes de qualquer coisa, tudo passa pela **lista de proteção**. Na restauraç�
 Ligado por padrão. Faz todas as verificações (proteção, existência, conflito) e registra no log
 `SIMULAÇÃO: ...`, mas não altera disco, registro nem manifesto.
 
+## Executor (interface) e testes
+
+`OperacoesDestrutivas` decide (proteção, simulação, manifesto, ordem segura), mas toda alteração de disco ou
+registro passa por `IExecutorDestrutivo`. O executor real é uma **classe privada aninhada dentro de
+`OperacoesDestrutivas`** (`ExecutorReal`): continua sendo uma única classe, e nenhum código fora dela apaga
+nada. Nos testes, um executor falso registra as chamadas e falha se for chamado, o que prova que a lista de
+proteção bloqueia **antes** de qualquer ação, sem depender do modo simulação.
+
 ## Fora da classe única
 
 O manifesto e o log são arquivos do próprio app (não dados do usuário), por isso são gravados fora

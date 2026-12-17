@@ -62,26 +62,32 @@ public sealed class OpcoesQuarentena
 /// copiar); chaves são exportadas para .reg antes; valores têm nome, tipo e dado gravados no manifesto.
 /// Tudo passa antes pela <see cref="ListaProtecao"/>. No modo simulação nada é alterado.
 /// </summary>
-public sealed class OperacoesDestrutivas(
+public sealed partial class OperacoesDestrutivas(
     ListaProtecao protecao,
     GerenciadorManifesto manifesto,
     LogDeOperacoes log,
     OpcoesQuarentena opcoes,
+    IExecutorDestrutivo executor,
     bool simulacao = true)
 {
     private static readonly TimeSpan TempoLimiteRegExe = TimeSpan.FromSeconds(60);
 
-    /// <summary>Cria com os caminhos padrão. O modo simulação começa LIGADO.</summary>
+    /// <summary>Cria com os caminhos padrão e o executor REAL. O modo simulação começa LIGADO.</summary>
     public static OperacoesDestrutivas Criar(bool simulacao = true)
     {
         var opcoes = new OpcoesQuarentena();
-        return new OperacoesDestrutivas(
+        return ComExecutorReal(
             new ListaProtecao(AmbienteDoSistema.Atual()),
             new GerenciadorManifesto(opcoes.ArquivoDoManifesto),
             new LogDeOperacoes(opcoes.PastaDosLogs),
             opcoes,
             simulacao);
     }
+
+    /// <summary>Com o executor real (o único código que de fato altera disco e registro).</summary>
+    public static OperacoesDestrutivas ComExecutorReal(
+        ListaProtecao protecao, GerenciadorManifesto manifesto, LogDeOperacoes log, OpcoesQuarentena opcoes, bool simulacao = true) =>
+        new(protecao, manifesto, log, opcoes, new ExecutorReal(), simulacao);
 
     public bool Simulacao { get; } = simulacao;
 
@@ -155,8 +161,8 @@ public sealed class OperacoesDestrutivas(
         {
             PrepararPastaDaQuarentena(pastaQuarentena);
             manifesto.Gravar(item); // antes de mexer: se o app cair, o manifesto sabe
-            Directory.CreateDirectory(pastaDoItem);
-            Directory.Move(completo, destino);
+            executor.CriarPasta(pastaDoItem);
+            executor.MoverPasta(completo, destino);
             item.Estado = EstadoItem.EmQuarentena;
             manifesto.Gravar(item);
         }
@@ -212,8 +218,8 @@ public sealed class OperacoesDestrutivas(
 
         try
         {
-            Directory.CreateDirectory(opcoes.PastaDosBackupsReg);
-            var exportacao = ExecutarRegExe("export", NomeParaRegExe(chave), arquivoReg, "/y", VisaoParaRegExe(chave.Visao));
+            executor.CriarPasta(opcoes.PastaDosBackupsReg);
+            var exportacao = executor.ExportarChave(NomeParaRegExe(chave), arquivoReg, chave.Visao);
             if (exportacao.Codigo != 0 || !File.Exists(arquivoReg) || new FileInfo(arquivoReg).Length == 0)
             {
                 // Sem backup, não apaga.
@@ -221,11 +227,11 @@ public sealed class OperacoesDestrutivas(
             }
 
             manifesto.Gravar(item);
-            baseKey.DeleteSubKeyTree(chave.Caminho, throwOnMissingSubKey: false);
+            executor.ApagarArvoreDeChave(chave.Raiz, chave.Visao, chave.Caminho);
             item.Estado = EstadoItem.EmQuarentena;
             manifesto.Gravar(item);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException or InvalidOperationException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException or InvalidOperationException or System.ComponentModel.Win32Exception)
         {
             // Pode ter apagado só uma parte da árvore: recoloca tudo a partir do backup antes de desistir.
             TentarReimportar(chave, arquivoReg);
@@ -247,7 +253,7 @@ public sealed class OperacoesDestrutivas(
         }
 
         using var baseKey = AbrirBase(chave.Raiz, chave.Visao);
-        using var aberta = baseKey.OpenSubKey(chave.Caminho, writable: !Simulacao);
+        using var aberta = baseKey.OpenSubKey(chave.Caminho, writable: false);
         if (aberta is null || !aberta.GetValueNames().Contains(nomeValor, StringComparer.OrdinalIgnoreCase))
         {
             return Registrar(ResultadoTipo.NaoEncontrado, $"Valor não encontrado: {logico} [{nomeValor}]");
@@ -285,7 +291,7 @@ public sealed class OperacoesDestrutivas(
         try
         {
             manifesto.Gravar(item);
-            aberta.DeleteValue(nomeValor, throwOnMissingValue: false);
+            executor.ApagarValor(chave.Raiz, chave.Visao, chave.Caminho, nomeValor);
             item.Estado = EstadoItem.EmQuarentena;
             manifesto.Gravar(item);
         }
@@ -374,9 +380,9 @@ public sealed class OperacoesDestrutivas(
 
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(destino)!);
-            Directory.Move(origem, destino);
-            ApagarPastaVazia(Path.GetDirectoryName(origem));
+            executor.CriarPasta(Path.GetDirectoryName(destino)!);
+            executor.MoverPasta(origem, destino);
+            executor.ApagarPastaSeVazia(Path.GetDirectoryName(origem));
             item.Estado = EstadoItem.Restaurado;
             manifesto.Gravar(item);
         }
@@ -420,7 +426,7 @@ public sealed class OperacoesDestrutivas(
             return Registrar(ResultadoTipo.Simulado, $"SIMULAÇÃO: restauraria a chave {chave.Exibicao}", item);
         }
 
-        var importacao = ExecutarRegExe("import", item.ArquivoReg, VisaoParaRegExe(visao));
+        var importacao = executor.ImportarChave(item.ArquivoReg, visao);
         using var depois = baseKey.OpenSubKey(item.CaminhoChave, writable: false);
         if (importacao.Codigo != 0 || depois is null)
         {
@@ -452,9 +458,7 @@ public sealed class OperacoesDestrutivas(
         }
 
         using var baseKey = AbrirBase(raiz, visao);
-        using var chaveAberta = Simulacao
-            ? baseKey.OpenSubKey(item.CaminhoChave, writable: false)
-            : baseKey.CreateSubKey(item.CaminhoChave, writable: true);
+        using var chaveAberta = baseKey.OpenSubKey(item.CaminhoChave, writable: false);
         if (chaveAberta?.GetValueNames().Contains(item.NomeValor, StringComparer.OrdinalIgnoreCase) == true)
         {
             return Registrar(ResultadoTipo.Conflito, $"O valor já existe: {chave.Exibicao} [{item.NomeValor}]; nada foi sobrescrito.", item);
@@ -468,7 +472,7 @@ public sealed class OperacoesDestrutivas(
         try
         {
             // Recria SÓ este valor, pela API. Os outros valores da chave não são tocados.
-            chaveAberta!.SetValue(item.NomeValor, valor.Value.Dado, valor.Value.Tipo);
+            executor.DefinirValor(raiz, visao, item.CaminhoChave, item.NomeValor, valor.Value.Dado, valor.Value.Tipo);
             item.Estado = EstadoItem.Restaurado;
             manifesto.Gravar(item);
         }
@@ -516,7 +520,7 @@ public sealed class OperacoesDestrutivas(
 
                     if (Directory.Exists(pastaDoItem))
                     {
-                        Directory.Delete(pastaDoItem, recursive: true);
+                        executor.ApagarPastaRecursiva(pastaDoItem);
                     }
 
                     break;
@@ -525,7 +529,7 @@ public sealed class OperacoesDestrutivas(
                     if (item.ArquivoReg is not null
                         && Path.GetFullPath(item.ArquivoReg).StartsWith(Path.GetFullPath(opcoes.PastaDosBackupsReg) + @"\", StringComparison.OrdinalIgnoreCase))
                     {
-                        File.Delete(item.ArquivoReg);
+                        executor.ApagarArquivo(item.ArquivoReg);
                     }
 
                     break;
@@ -579,39 +583,13 @@ public sealed class OperacoesDestrutivas(
         {
             if (File.Exists(arquivoReg))
             {
-                ExecutarRegExe("import", arquivoReg, VisaoParaRegExe(chave.Visao));
+                executor.ImportarChave(arquivoReg, chave.Visao);
             }
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or System.ComponentModel.Win32Exception)
         {
             log.Erro($"Também não foi possível recolocar a chave a partir de {arquivoReg}: {ex.Message}");
         }
-    }
-
-    private static (int Codigo, string Saida) ExecutarRegExe(params string[] argumentos)
-    {
-        var info = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "reg.exe"))
-        {
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-        };
-        foreach (var a in argumentos)
-        {
-            info.ArgumentList.Add(a);
-        }
-
-        using var processo = Process.Start(info) ?? throw new InvalidOperationException("Não foi possível iniciar o reg.exe.");
-        var saida = processo.StandardOutput.ReadToEndAsync();
-        var erro = processo.StandardError.ReadToEndAsync();
-        if (!processo.WaitForExit(TempoLimiteRegExe))
-        {
-            processo.Kill();
-            throw new InvalidOperationException("O reg.exe demorou demais.");
-        }
-
-        return (processo.ExitCode, saida.Result + erro.Result);
     }
 
     /// <summary>Cria a pasta da quarentena: oculta, de sistema, só Administradores e SYSTEM.</summary>
@@ -622,23 +600,11 @@ public sealed class OperacoesDestrutivas(
             return;
         }
 
-        var info = Directory.CreateDirectory(pasta);
-        if (!opcoes.ProtegerPastaDaQuarentena)
+        executor.CriarPasta(pasta);
+        if (opcoes.ProtegerPastaDaQuarentena)
         {
-            return;
+            executor.ProtegerPastaDaQuarentena(pasta);
         }
-
-        var seguranca = new DirectorySecurity();
-        seguranca.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
-        var heranca = InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit;
-        foreach (var sid in new[] { WellKnownSidType.BuiltinAdministratorsSid, WellKnownSidType.LocalSystemSid })
-        {
-            seguranca.AddAccessRule(new FileSystemAccessRule(
-                new SecurityIdentifier(sid, null), FileSystemRights.FullControl, heranca, PropagationFlags.None, AccessControlType.Allow));
-        }
-
-        info.SetAccessControl(seguranca);
-        info.Attributes |= FileAttributes.Hidden | FileAttributes.System;
     }
 
     /// <summary>Depois de uma falha: se a pasta já foi movida, devolve; limpa a pasta vazia do item.</summary>
@@ -648,23 +614,14 @@ public sealed class OperacoesDestrutivas(
         {
             if (Directory.Exists(destino) && !Directory.Exists(original))
             {
-                Directory.Move(destino, original);
+                executor.MoverPasta(destino, original);
             }
 
-            ApagarPastaVazia(pastaDoItem);
+            executor.ApagarPastaSeVazia(pastaDoItem);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             log.Erro($"Não foi possível desfazer o movimento de {original}: {ex.Message}");
-        }
-    }
-
-    /// <summary>Remove uma pasta SÓ se estiver vazia (a pasta de controle de um item da quarentena).</summary>
-    private static void ApagarPastaVazia(string? pasta)
-    {
-        if (pasta is not null && Directory.Exists(pasta) && !Directory.EnumerateFileSystemEntries(pasta).Any())
-        {
-            Directory.Delete(pasta, recursive: false);
         }
     }
 }

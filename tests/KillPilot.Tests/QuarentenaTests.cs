@@ -1,5 +1,4 @@
 using System.Security.AccessControl;
-using System.Security.Principal;
 using KillPilot.Core.Protecao;
 using KillPilot.Core.Quarentena;
 using KillPilot.Core.Residuos;
@@ -8,20 +7,27 @@ using Microsoft.Win32;
 namespace KillPilot.Tests;
 
 /// <summary>
-/// Testes de quarentena e restauração. Só mexem em pastas temporárias e em chaves HKCU chamadas
-/// "KillPilotTeste-*" (e em valores de teste em HKCU\...\Run), sempre desfeitos no final.
+/// Testes com o executor REAL: movem, apagam e restauram DE VERDADE, mas só em pastas temporárias
+/// (%TEMP%) e em chaves/valores HKCU chamados "KillPilotTeste-*", sempre desfeitos no final.
 ///
-/// Os testes que usam caminhos REAIS do sistema (Windows, System32, perfil, HKLM\SOFTWARE...) rodam
-/// sempre em modo simulação: a lista de proteção é consultada antes do modo simulação, então o
-/// resultado esperado (Bloqueado) é o mesmo, e se a proteção falhasse nada seria alterado.
+/// Proteção extra: se a suíte estiver rodando COM ADMINISTRADOR fora do Windows Sandbox, todos os testes
+/// desta classe são pulados ("elevado fora do Sandbox"). Os testes com caminhos reais do sistema ficam em
+/// <see cref="ProtecaoDasOperacoesTests"/>, com executor falso.
 /// </summary>
 public sealed class QuarentenaTests : IDisposable
 {
     private const string ChaveRun = @"Software\Microsoft\Windows\CurrentVersion\Run";
 
-    private readonly string _raiz = Directory.CreateTempSubdirectory("killpilot-quarentena-").FullName;
+    private readonly string _raiz;
     private readonly List<string> _chavesCriadas = [];
     private readonly List<string> _valoresRunCriados = [];
+
+    public QuarentenaTests()
+    {
+        // Primeiro de tudo, antes de criar qualquer coisa.
+        AmbienteDeTeste.PularSeElevadoForaDoSandbox();
+        _raiz = Directory.CreateTempSubdirectory("killpilot-quarentena-").FullName;
+    }
 
     public void Dispose()
     {
@@ -38,7 +44,7 @@ public sealed class QuarentenaTests : IDisposable
             }
         }
 
-        if (Directory.Exists(_raiz))
+        if (_raiz is not null && Directory.Exists(_raiz))
         {
             foreach (var d in new DirectoryInfo(_raiz).EnumerateDirectories("*", SearchOption.AllDirectories))
             {
@@ -53,18 +59,18 @@ public sealed class QuarentenaTests : IDisposable
     {
         PastaDeDados = Path.Combine(_raiz, "dados"),
         PastaDaQuarentenaNoVolume = _ => Path.Combine(_raiz, "quarentena"),
-        ProtegerPastaDaQuarentena = false, // o ACL só é testado com administrador (ver abaixo)
+        ProtegerPastaDaQuarentena = false, // o ACL só é testado em um teste próprio (abaixo)
     };
 
-    private OperacoesDestrutivas Criar(bool simulacao = false, OpcoesQuarentena? opcoes = null)
+    private OperacoesDestrutivas Criar(OpcoesQuarentena? opcoes = null)
     {
         opcoes ??= Opcoes();
-        return new OperacoesDestrutivas(
+        return OperacoesDestrutivas.ComExecutorReal(
             new ListaProtecao(AmbienteDoSistema.Atual()),
             new GerenciadorManifesto(opcoes.ArquivoDoManifesto),
             new LogDeOperacoes(opcoes.PastaDosLogs),
             opcoes,
-            simulacao);
+            simulacao: false);
     }
 
     private string PastaComArquivos(string nome)
@@ -106,65 +112,6 @@ public sealed class QuarentenaTests : IDisposable
     }
 
     [Fact]
-    public void Modo_simulacao_nao_altera_nada()
-    {
-        var pasta = PastaComArquivos("Programa");
-
-        var r = Criar(simulacao: true).MoverPastaParaQuarentena(pasta, "Programa X", "F2");
-
-        Assert.Equal(ResultadoTipo.Simulado, r.Tipo);
-        Assert.True(r.Sucesso);
-        Assert.True(File.Exists(Path.Combine(pasta, "a.txt")));
-        Assert.Empty(Manifesto().Itens());
-        Assert.False(Directory.Exists(Path.Combine(_raiz, "quarentena")));
-    }
-
-    [Fact]
-    public void A_simulacao_comeca_ligada_por_padrao()
-    {
-        Assert.True(OperacoesDestrutivas.Criar().Simulacao);
-        Assert.True(new OperacoesDestrutivas(
-            new ListaProtecao(AmbienteDoSistema.Atual()),
-            Manifesto(),
-            new LogDeOperacoes(Path.Combine(_raiz, "logs")),
-            Opcoes()).Simulacao);
-    }
-
-    [Theory]
-    [InlineData("windows")]
-    [InlineData("system32")]
-    [InlineData("programfiles")]
-    [InlineData("perfil")]
-    [InlineData("documentos")]
-    [InlineData("raiz")]
-    public void Pastas_protegidas_nunca_sao_movidas(string qual)
-    {
-        var caminho = qual switch
-        {
-            "windows" => Environment.GetFolderPath(Environment.SpecialFolder.Windows),
-            "system32" => Environment.SystemDirectory,
-            "programfiles" => Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
-            "perfil" => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-            "documentos" => Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-            _ => Path.GetPathRoot(_raiz)!,
-        };
-
-        // Simulação de propósito: caminho real do sistema (ver o comentário da classe).
-        var r = Criar(simulacao: true).MoverPastaParaQuarentena(caminho, "X", "F2");
-
-        Assert.Equal(ResultadoTipo.Bloqueado, r.Tipo);
-        Assert.Empty(Manifesto().Itens());
-    }
-
-    [Fact]
-    public void Pasta_inexistente_devolve_nao_encontrado()
-    {
-        var r = Criar().MoverPastaParaQuarentena(Path.Combine(_raiz, "nao-existe"), "X", "F2");
-
-        Assert.Equal(ResultadoTipo.NaoEncontrado, r.Tipo);
-    }
-
-    [Fact]
     public void Restaurar_nao_sobrescreve_quando_o_destino_ja_existe()
     {
         var pasta = PastaComArquivos("Programa");
@@ -198,32 +145,6 @@ public sealed class QuarentenaTests : IDisposable
     }
 
     [Fact]
-    public void Manifesto_adulterado_nao_leva_a_pastas_fora_da_quarentena()
-    {
-        var pasta = PastaComArquivos("Programa");
-        var ops = Criar();
-        var item = Manifesto().Obter(ops.MoverPastaParaQuarentena(pasta, "X", "F2").Item!.Id)!;
-        item.CaminhoNaQuarentena = Path.GetRelativePath(Path.GetPathRoot(_raiz)!, Path.Combine(_raiz, "origem"));
-        Manifesto().Gravar(item);
-
-        Assert.Equal(ResultadoTipo.Bloqueado, ops.Restaurar(item.Id).Tipo);
-        Assert.Equal(ResultadoTipo.Bloqueado, ops.ApagarDefinitivamente(item.Id).Tipo);
-    }
-
-    [Fact]
-    public void Manifesto_adulterado_nao_restaura_para_destino_protegido()
-    {
-        var pasta = PastaComArquivos("Programa");
-        var item = Manifesto().Obter(Criar().MoverPastaParaQuarentena(pasta, "X", "F2").Item!.Id)!;
-        item.CaminhoOriginal = Path.Combine(Environment.SystemDirectory, "KillPilotTeste");
-        Manifesto().Gravar(item);
-
-        // Simulação de propósito: o destino é dentro do System32 real.
-        Assert.Equal(ResultadoTipo.Bloqueado, Criar(simulacao: true).Restaurar(item.Id).Tipo);
-        Assert.False(Directory.Exists(item.CaminhoOriginal));
-    }
-
-    [Fact]
     public void Falha_ao_mover_deixa_tudo_no_lugar_e_sem_item_no_manifesto()
     {
         var pasta = PastaComArquivos("Programa");
@@ -254,37 +175,24 @@ public sealed class QuarentenaTests : IDisposable
     }
 
     [Fact]
-    public void Cada_operacao_e_registrada_no_log()
+    public void Operacoes_sao_registradas_no_log()
     {
         var pasta = PastaComArquivos("Programa");
+        var ops = Criar();
 
-        Criar().MoverPastaParaQuarentena(pasta, "X", "F2");
-        Criar(simulacao: true).MoverPastaParaQuarentena(Environment.SystemDirectory, "X", "F2");
+        ops.MoverPastaParaQuarentena(pasta, "X", "F2");
+        ops.MoverPastaParaQuarentena(Path.Combine(_raiz, "nao-existe"), "X", "F2");
 
         var texto = string.Concat(Directory.GetFiles(Opcoes().PastaDosLogs, "killpilot-*.log").Select(File.ReadAllText));
         Assert.Contains("[INFO] Movida para a quarentena", texto);
-        Assert.Contains("[AVISO] Protegido pela lista de proteção", texto);
-    }
-
-    [Fact]
-    public void Volume_tem_id_estavel_e_volta_para_a_raiz()
-    {
-        var id = Volumes.IdDoVolume(_raiz);
-
-        Assert.NotNull(id);
-        Assert.StartsWith(@"\\?\Volume{", id);
-        Assert.Equal(Path.GetPathRoot(_raiz), Volumes.RaizDoVolume(id), ignoreCase: true);
-        Assert.Null(Volumes.RaizDoVolume(@"\\?\Volume{00000000-0000-0000-0000-000000000000}\"));
+        Assert.Contains("[AVISO] Pasta não encontrada", texto);
     }
 
     [Fact]
     public void Pasta_da_quarentena_e_oculta_de_sistema_e_so_para_administradores()
     {
-        using var identidade = WindowsIdentity.GetCurrent();
-        var ehAdministrador = new WindowsPrincipal(identidade).IsInRole(WindowsBuiltInRole.Administrator);
-
         // Skip explícito: aparece como "ignorado" no resultado, nunca como aprovado.
-        Assert.SkipUnless(ehAdministrador, "requer administrador");
+        Assert.SkipUnless(AmbienteDeTeste.EstaElevado(), "requer administrador");
 
         var opcoes = new OpcoesQuarentena
         {
@@ -293,11 +201,11 @@ public sealed class QuarentenaTests : IDisposable
             ProtegerPastaDaQuarentena = true,
         };
         var pasta = PastaComArquivos("Programa");
-        Criar(opcoes: opcoes).MoverPastaParaQuarentena(pasta, "X", "F2");
+        Criar(opcoes).MoverPastaParaQuarentena(pasta, "X", "F2");
 
         var q = new DirectoryInfo(Path.Combine(_raiz, "quarentena"));
         Assert.True(q.Attributes.HasFlag(FileAttributes.Hidden | FileAttributes.System));
-        var regras = q.GetAccessControl().GetAccessRules(true, true, typeof(SecurityIdentifier)).Cast<FileSystemAccessRule>().ToArray();
+        var regras = q.GetAccessControl().GetAccessRules(true, true, typeof(System.Security.Principal.SecurityIdentifier)).Cast<FileSystemAccessRule>().ToArray();
         Assert.Equal(2, regras.Length);
     }
 
@@ -355,35 +263,6 @@ public sealed class QuarentenaTests : IDisposable
         Assert.Equal(ResultadoTipo.Conflito, ops.Restaurar(r.Item!.Id).Tipo);
         using var atual = Registry.CurrentUser.OpenSubKey(caminho)!;
         Assert.Equal("diferente", atual.GetValue("Texto"));
-    }
-
-    [Fact]
-    public void Simulacao_nao_apaga_chave()
-    {
-        var caminho = CriarChaveDeTeste();
-
-        var r = Criar(simulacao: true).ApagarChaveParaQuarentena(new ChaveRegistroRef(RaizRegistro.CurrentUser, VisaoRegistro.Visao64, caminho), "X", "R4");
-
-        Assert.Equal(ResultadoTipo.Simulado, r.Tipo);
-        Assert.NotNull(Registry.CurrentUser.OpenSubKey(caminho));
-        Assert.Empty(Manifesto().Itens());
-    }
-
-    [Theory]
-    [InlineData(RaizRegistro.LocalMachine, VisaoRegistro.Visao64, "SOFTWARE")]
-    [InlineData(RaizRegistro.LocalMachine, VisaoRegistro.Visao64, "SYSTEM")]
-    [InlineData(RaizRegistro.LocalMachine, VisaoRegistro.Visao64, @"SOFTWARE\Microsoft")]
-    [InlineData(RaizRegistro.LocalMachine, VisaoRegistro.Visao64, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run")]
-    [InlineData(RaizRegistro.CurrentUser, VisaoRegistro.Visao64, "Software")]
-    [InlineData(RaizRegistro.CurrentUser, VisaoRegistro.Visao64, @"Software\Microsoft")]
-    [InlineData(RaizRegistro.CurrentUser, VisaoRegistro.Visao64, @"Software\Microsoft\Windows\CurrentVersion\Run")]
-    public void Chaves_protegidas_nunca_sao_apagadas(RaizRegistro raiz, VisaoRegistro visao, string caminho)
-    {
-        // Simulação de propósito: chaves reais do sistema (ver o comentário da classe).
-        var r = Criar(simulacao: true).ApagarChaveParaQuarentena(new ChaveRegistroRef(raiz, visao, caminho), "X", "R4");
-
-        Assert.Equal(ResultadoTipo.Bloqueado, r.Tipo);
-        Assert.Empty(Manifesto().Itens());
     }
 
     // ------------------------------------------------------------ valores (Run)
@@ -465,81 +344,5 @@ public sealed class QuarentenaTests : IDisposable
         Assert.Equal(ResultadoTipo.Conflito, ops.Restaurar(id).Tipo);
         using var run = Registry.CurrentUser.OpenSubKey(ChaveRun)!;
         Assert.Equal("novo", run.GetValue(nome));
-    }
-
-    [Fact]
-    public void Valores_fora_das_chaves_de_inicializacao_nao_sao_apagados()
-    {
-        var caminho = CriarChaveDeTeste();
-
-        var r = Criar().ApagarValorParaQuarentena(new ChaveRegistroRef(RaizRegistro.CurrentUser, VisaoRegistro.Visao64, caminho), "Texto", "X", "R8");
-
-        Assert.Equal(ResultadoTipo.Bloqueado, r.Tipo);
-        using var chave = Registry.CurrentUser.OpenSubKey(caminho)!;
-        Assert.Equal("olá", chave.GetValue("Texto"));
-    }
-
-    [Fact]
-    public void Simulacao_nao_apaga_valor()
-    {
-        var nome = ValorRunDeTeste($"KillPilotTeste-{Guid.NewGuid():N}", "x", RegistryValueKind.String);
-
-        var r = Criar(simulacao: true).ApagarValorParaQuarentena(new ChaveRegistroRef(RaizRegistro.CurrentUser, VisaoRegistro.Visao64, ChaveRun), nome, "X", "R8");
-
-        Assert.Equal(ResultadoTipo.Simulado, r.Tipo);
-        using var run = Registry.CurrentUser.OpenSubKey(ChaveRun)!;
-        Assert.Equal("x", run.GetValue(nome));
-    }
-
-    // ------------------------------------------------------------ serialização
-
-    [Theory]
-    [InlineData(RegistryValueKind.String, "texto")]
-    [InlineData(RegistryValueKind.ExpandString, "%PATH%\\x")]
-    [InlineData(RegistryValueKind.DWord, int.MinValue)]
-    [InlineData(RegistryValueKind.QWord, long.MaxValue)]
-    public void Valores_simples_fazem_ida_e_volta(RegistryValueKind tipo, object dado)
-    {
-        var s = SerializadorDeValor.Serializar(tipo, dado)!.Value;
-        var volta = SerializadorDeValor.Desserializar(s.Tipo, s.Dado)!.Value;
-
-        Assert.Equal((tipo, dado), (volta.Tipo, volta.Dado));
-    }
-
-    [Fact]
-    public void Binario_e_multistring_fazem_ida_e_volta()
-    {
-        var b = SerializadorDeValor.Serializar(RegistryValueKind.Binary, new byte[] { 0, 255, 7 })!.Value;
-        Assert.Equal(new byte[] { 0, 255, 7 }, (byte[])SerializadorDeValor.Desserializar(b.Tipo, b.Dado)!.Value.Dado);
-
-        var m = SerializadorDeValor.Serializar(RegistryValueKind.MultiString, new[] { "a", "b" })!.Value;
-        Assert.Equal(new[] { "a", "b" }, (string[])SerializadorDeValor.Desserializar(m.Tipo, m.Dado)!.Value.Dado);
-    }
-
-    [Fact]
-    public void Tipo_desconhecido_nao_e_serializado_e_dado_corrompido_nao_e_lido()
-    {
-        Assert.Null(SerializadorDeValor.Serializar(RegistryValueKind.Unknown, new byte[] { 1 }));
-        Assert.Null(SerializadorDeValor.Desserializar("DWord", "não é número"));
-        Assert.Null(SerializadorDeValor.Desserializar("Binary", "###"));
-        Assert.Null(SerializadorDeValor.Desserializar("Inventado", "x"));
-    }
-
-    // ------------------------------------------------------------ manifesto
-
-    [Fact]
-    public void Manifesto_grava_atualiza_e_esquece()
-    {
-        var m = Manifesto();
-        var item = new ItemQuarentena { Id = Guid.NewGuid(), Programa = "X", Tipo = TipoItem.Pasta, Estado = EstadoItem.EmQuarentena, DataUtc = DateTime.UtcNow };
-
-        m.Gravar(item);
-        item.Estado = EstadoItem.Restaurado;
-        m.Gravar(item);
-
-        Assert.Equal(EstadoItem.Restaurado, Assert.Single(new GerenciadorManifesto(m.Arquivo).Itens()).Estado);
-        m.Esquecer(item.Id);
-        Assert.Empty(m.Itens());
-        Assert.False(File.Exists(m.Arquivo + ".tmp"));
     }
 }

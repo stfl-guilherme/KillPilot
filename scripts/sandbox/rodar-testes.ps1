@@ -17,6 +17,11 @@ if (-not (Test-Path $exe)) { Write-Host "Não encontrei $exe. A preparação ext
 Write-Host '=== Todos os testes (administrador) ===' -ForegroundColor Cyan
 & $exe 2>&1 | Tee-Object -FilePath (Join-Path $resultados 'testes-completo.txt')
 
+$completo = Get-Content (Join-Path $resultados 'testes-completo.txt') -Raw
+if ($completo -match 'elevado fora do Sandbox') {
+    Write-Host 'ATENÇÃO: testes foram pulados por "elevado fora do Sandbox". A detecção do Sandbox falhou: veja os sinais no preparacao.log e me envie.' -ForegroundColor Red
+}
+
 Write-Host "`n=== Só o teste de ACL da quarentena ===" -ForegroundColor Cyan
 & $exe -method 'KillPilot.Tests.QuarentenaTests.Pasta_da_quarentena_e_oculta_de_sistema_e_so_para_administradores' 2>&1 |
     Tee-Object -FilePath (Join-Path $resultados 'testes-acl.txt')

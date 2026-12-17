@@ -31,6 +31,9 @@ $so = Get-CimInstance Win32_OperatingSystem
 Registrar "Windows: $($so.Caption) build $($so.BuildNumber)"
 $winget = Get-Command winget -ErrorAction SilentlyContinue
 Registrar "winget no Sandbox: $(if ($winget) { (winget --version) } else { 'NÃO DISPONÍVEL (por isso os instaladores vêm da pasta mapeada)' })"
+$bios = Get-ItemProperty 'HKLM:\HARDWARE\DESCRIPTION\System\BIOS' -ErrorAction SilentlyContinue
+Registrar "Sinais que os testes usam para detectar o Sandbox: usuário=$env:USERNAME; firmware=$($bios.SystemManufacturer)/$($bios.SystemProductName)"
+Registrar '  Esperado no Sandbox: usuário=WDAGUtilityAccount; firmware=Microsoft Corporation/Virtual Machine'
 $rede = Test-Connection -ComputerName 1.1.1.1 -Count 1 -Quiet -ErrorAction SilentlyContinue
 Registrar "Rede: $(if ($rede) { 'ligada' } else { 'sem acesso' })"
 
