@@ -10,6 +10,7 @@
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <SelfContained>true</SelfContained>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\..\assets\icone\killpilot.ico</ApplicationIcon>
     <!-- XAML e CsWinRT geram avisos que não controlamos. -->
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
   </PropertyGroup>
@@ -18,6 +19,8 @@
     <PackageReference Include="CommunityToolkit.Mvvm" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Assets\**" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\assets\icone\killpilot.ico" Link="Assets\killpilot.ico" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="..\KillPilot.Core\KillPilot.Core.csproj" />
   </ItemGroup>
 </Project>

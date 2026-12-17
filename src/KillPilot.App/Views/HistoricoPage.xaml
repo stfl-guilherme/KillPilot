@@ -1,0 +1,9 @@
+<Page
+    x:Class="KillPilot.App.Views.HistoricoPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Margin="24,28,24,0" Spacing="4">
+        <TextBlock Text="Histórico e quarentena" Style="{StaticResource TitleTextBlockStyle}" />
+        <TextBlock Text="Esta tela ainda está em construção." Style="{StaticResource KpLegendaStyle}" />
+    </StackPanel>
+</Page>
