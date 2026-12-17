@@ -1,0 +1,13 @@
+#!/bin/sh
+# Remove da mensagem de commit linhas de atribuição automática:
+#   - linhas que começam com "Co-Authored-By: Claude"
+#   - linhas que começam com "Claude-Session:"
+#   - linhas que contêm "Generated with [Claude Code]"
+# Sem diferenciar maiúsculas e minúsculas. Compatível com o sh do Git for Windows.
+
+msg_file="$1"
+tmp_file="$msg_file.killpilot-tmp"
+
+grep -v -i -E '^[[:space:]]*co-authored-by:[[:space:]]*claude|^[[:space:]]*claude-session:|generated with \[claude code\]' "$msg_file" > "$tmp_file" || true
+mv "$tmp_file" "$msg_file"
+exit 0

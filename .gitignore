@@ -1,0 +1,42 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.rsuser
+
+# Saída de build
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+artifacts/
+publish/
+*.zip
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+
+# Testes e cobertura
+TestResults/
+[Tt]est[Rr]esult*/
+*.coverage
+*.coveragexml
+coverage*.json
+
+# Ferramentas
+.idea/
+*.DotSettings.user
+.vscode/*
+!.vscode/extensions.json
+*.log
+
+# Sistema
+Thumbs.db
+Desktop.ini
+
+# Claude Code (configuração local, não compartilhada)
+.claude/settings.local.json

@@ -1,0 +1,2 @@
+# Hooks precisam de fim de linha LF para rodar no sh do Git for Windows.
+.githooks/* text eol=lf
