@@ -1,0 +1,48 @@
+# Quarentena e restauração
+
+Nada é apagado direto. A única classe que apaga ou move algo do usuário é
+`KillPilot.Core.Quarentena.OperacoesDestrutivas`; o resto do código só lê.
+
+## Onde fica cada coisa
+
+| O quê | Onde |
+| --- | --- |
+| Pastas e arquivos | Pasta oculta e de sistema `.KillPilotQuarentena` na **raiz do mesmo volume** do item, com ACL só para Administradores e SYSTEM. Cada item fica em `.KillPilotQuarentena\<id>\<nome original>` |
+| Manifesto | `%ProgramData%\KillPilot\quarentena.json` (um só, central) |
+| Backups de chaves | `%ProgramData%\KillPilot\registro\<id>.reg` |
+| Log | `%ProgramData%\KillPilot\logs\killpilot-AAAAMMDD.log` |
+
+**Por que uma quarentena por volume:** mover uma pasta dentro do mesmo disco é só renomear
+(instantâneo e sem risco de perder dados no meio). Entre volumes seria copiar e depois apagar. Se a
+pasta da quarentena não estiver no mesmo volume do item, a operação é recusada.
+
+O volume é identificado pelo **ID do volume** (`\\?\Volume{GUID}\`), não pela letra. Se a letra de um
+pendrive mudar, a restauração recalcula o caminho a partir da raiz atual do volume. Se o disco não
+está conectado, o item aparece como **"Disco indisponível"** e não é erro.
+
+## O que acontece em cada tipo
+
+| Tipo | Remover | Restaurar |
+| --- | --- | --- |
+| Pasta | Move para a quarentena do volume | Move de volta. Se já existe algo no destino: **Conflito** (nada é sobrescrito) |
+| Chave de registro | `reg export` para `.reg`, confere o arquivo e só então apaga a chave | `reg import` (visão 32/64 bits certa). Se a chave já existe: **Conflito** |
+| Valor (Run, StartupApproved) | O manifesto guarda **nome, tipo e dado**; apaga só o valor | Recria **só aquele valor** pela API, sem tocar nos outros da chave. Texto com `%VARIÁVEL%` volta sem expandir |
+
+Antes de qualquer coisa, tudo passa pela **lista de proteção**. Na restauração ela é consultada de novo
+(um manifesto adulterado não pode apontar para uma pasta protegida nem para fora da quarentena).
+
+## Ordem segura
+
+1. O item é gravado no manifesto como `EmAndamento` **antes** de mexer. Se o app cair, o manifesto sabe.
+2. A operação acontece.
+3. O item vira `EmQuarentena`. Se a operação falha, ela é desfeita e o item sai do manifesto.
+
+## Modo simulação
+
+Ligado por padrão. Faz todas as verificações (proteção, existência, conflito) e registra no log
+`SIMULAÇÃO: ...`, mas não altera disco, registro nem manifesto.
+
+## Fora da classe única
+
+O manifesto e o log são arquivos do próprio app (não dados do usuário), por isso são gravados fora
+da classe `OperacoesDestrutivas`.

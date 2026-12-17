@@ -19,7 +19,8 @@ marcos e critério de pronto estão em [docs/ARQUITETURA.md](docs/ARQUITETURA.md
 
 - [Arquitetura, escopo da V1, marcos e testes](docs/ARQUITETURA.md)
 - [Listagem de programas (critérios e filtros)](docs/PROGRAMAS.md)
-- [Resíduos: regras de classificação (proposta)](docs/RESIDUOS.md)
+- [Resíduos: regras de classificação](docs/RESIDUOS.md)
+- [Quarentena e restauração](docs/QUARENTENA.md)
 - [Identidade visual](docs/IDENTIDADE-VISUAL.md)
 
 ## Download
