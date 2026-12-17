@@ -30,6 +30,13 @@
 - Todas as operações destrutivas (apagar ou mover arquivos, alterar o registro)
   ficam centralizadas em **uma única classe**, para concentrar a revisão.
 - **Modo simulação ligado por padrão:** o app mostra o que removeria, sem remover.
+- **Trava de segurança no Core (`TravaDeSeguranca`):** enquanto `LiberadoForaDoSandbox` for `false`, a simulação é
+  forçada fora do Windows Sandbox mesmo que a configuração a desligue. A mesma decisão vale para **todas** as ações
+  com efeito fora do app: operações destrutivas (executor), execução do desinstalador oficial (`ILancadorDeProcessos`)
+  e criação do ponto de restauração. Só o Sandbox (detecção: usuário `WDAGUtilityAccount` + BIOS Microsoft/Virtual
+  Machine) ou o escopo de teste interno (pastas `%TEMP%\KillPilotTeste-*`, chaves `KillPilotTeste*`) escapam dela.
+  A lista de tudo o que o app faz fora dele, com o teste que prova cada trava, está em
+  [AUDITORIA-DE-EFEITOS.md](AUDITORIA-DE-EFEITOS.md).
 
 ## Lista de proteção
 
@@ -61,11 +68,11 @@ para que o caso comum seja um simples renomear no mesmo disco.
   **ID do volume** e não pela letra (a letra de um pendrive muda).
 - Se o volume não estiver disponível na hora de restaurar, o item aparece como
   "Disco indisponível", sem erro.
-- Detalhes finais (nome da pasta, formato do manifesto) saem no marco 4.
+- Detalhes (nome da pasta, formato do manifesto, ACL) em [QUARENTENA.md](QUARENTENA.md).
 
 ## Ponto de restauração
 
-- Criado via WMI (`SystemRestore`) antes da desinstalação.
+- Criado via WMI (`SystemRestore`) antes da desinstalação. Em simulação (ou com a trava ativa) o ponto **não** é criado e o Windows nem é consultado.
 - Dois casos de falha, com textos distintos e **Cancelar como padrão** nos dois:
   - **Proteção do sistema desligada:** o app explica como ligar nas configurações
     do Windows. O app não liga sozinho.
@@ -82,7 +89,7 @@ para que o caso comum seja um simples renomear no mesmo disco.
 - Serviços e tarefas agendadas entram na V1.1, depois que as regras de resíduos se
   provarem confiáveis.
 
-**Pendente:** escrever as regras que definem cada selo antes do marco 3.
+As regras estão em [RESIDUOS.md](RESIDUOS.md) (resumo em [RESUMO-REGRAS.md](RESUMO-REGRAS.md)) e estão em revisão externa.
 
 ## Varredura de disco (versões futuras)
 
@@ -101,9 +108,10 @@ copiar código sem checar a licença.
 
 ## A validar
 
-- [ ] **Pendente:** confirmar na prova de conceito que, no modelo não empacotado,
-  apagar chaves do registro (HKCU e HKLM) e pastas em AppData afeta o sistema
-  real, sem virtualização.
+- [ ] **Pendente de execução no host:** a prova de conceito (`--poc`, build Debug) que confirma que, no modelo não
+  empacotado, apagar chaves do registro (HKCU e HKLM) afeta o sistema real, sem virtualização. Roda pelo
+  `scripts\host\verificar-host.ps1`; o resultado é lido de `resultados\host`.
+- [ ] **Pendente:** confirmar a detecção do Sandbox no primeiro uso real (`scripts\sandbox\abrir-sandbox.ps1`).
 
 ## Escopo da V1
 
@@ -112,17 +120,22 @@ copiar código sem checar a licença.
 - Listagem de programas (HKLM, HKCU, WOW6432Node) com busca, ordenação, filtros
   (Todos, Grandes ≥ 500 MB, Recentes = instalados nos últimos 30 dias; programas
   sem tamanho não entram em "Grandes") e painel de detalhes.
-- Desinstalação de um programa por vez, executando o desinstalador oficial.
+- Desinstalação de um programa por vez, executando o desinstalador oficial dentro de um **Job Object** sem limites: o app
+  espera o processo e todos os que ele disparar. **Nunca encerra processos** (o job não usa `KILL_ON_JOB_CLOSE`; fechar o
+  KillPilot não mata o desinstalador). Ao estourar o tempo-limite (30 min), lista os processos que ainda estão no job e
+  pergunta "Esperar mais" ou "Parar de esperar" (este encerra o fluxo sem varrer resíduos). Navegadores abertos pelo
+  desinstalador não contam como espera. Se a chave Uninstall e o executável do programa continuam lá, a etapa de resíduos
+  não roda ("A desinstalação não parece ter sido concluída").
 - Ponto de restauração com aviso de falha.
 - Resíduos (arquivos, pastas e registro) com selos Seguro / Provável / Verificar
   definidos por regras documentadas.
 - Quarentena e restauração.
 - Histórico.
-- Configurações mínimas: tema, modo simulação, visualizar lista de proteção.
+- Configurações: tema, modo simulação, ponto de restauração, visualizar lista de proteção e Sobre.
 - Log em arquivo.
 
 **Fora da V1:** painel inicial, desinstalação em lote, serviços, tarefas
-agendadas, mapa de discos, apps da Store, extensões de navegador, tela de
+agendadas, HKCR e CLSID/COM, drivers, mapa de discos, apps da Store, extensões de navegador, tela de
 boas-vindas, instalador, outros idiomas.
 
 **V1.1:** serviços e tarefas agendadas.
@@ -146,11 +159,10 @@ passo a passo de teste e as pendências são resumidos no chat.
 
 ## Testes
 
-- Testes manuais sempre em máquina virtual (VirtualBox ou Windows Sandbox), nunca
-  na máquina principal.
-- **Critério de pronto da V1:** na VM, remover 7-Zip, VLC, Notepad++ e um app
-  instalado só para o usuário (ex.: Discord), e restaurar um deles da quarentena
-  com sucesso.
+- Remoção real **só no Windows Sandbox** (ou VM), nunca na máquina principal. No host, os testes que usam o executor
+  real rodam apenas em `%TEMP%\KillPilotTeste-*` e chaves `KillPilotTeste*`.
+- **Critério de pronto da V1:** no Sandbox, remover 7-Zip, VLC, Notepad++ e um app instalado só para o usuário
+  (Discord) e restaurar um deles com sucesso. É o teste `FluxoV1SandboxTests` (automático; ver [TESTE-V1.md](TESTE-V1.md)).
 
 ## Distribuição
 
@@ -170,3 +182,4 @@ passo a passo de teste e as pendências são resumidos no chat.
   fechar isso por completo com `Directory.Move`.
 - Programas só do usuário (HKCU) de **outras** contas do Windows não são listados.
 - Serviços e Tarefas agendadas só entram na V1.1.
+- Sem teste com leitor de tela real; o foco vai para o título do passo ao trocar de passo da desinstalação.

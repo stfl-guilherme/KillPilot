@@ -22,7 +22,11 @@ public sealed partial class TestePontoRestauracaoWindow : Window
     {
         var opcoes = new OpcoesQuarentena();
         var log = new LogDeOperacoes(opcoes.PastaDosLogs);
-        var servico = new PontoDeRestauracao(new RestauracaoWmi(), log);
+#if DEBUG
+        var servico = PontoDeRestauracao.ParaVerificacaoDoHost(new RestauracaoWmi(), log);
+#else
+        var servico = new PontoDeRestauracao(new RestauracaoWmi(), log); // simulado: nunca cria ponto fora do fluxo protegido pela trava
+#endif
 
         log.Info("Modo --testar-ponto-restauracao iniciado (só cria o ponto; não varre nem remove nada).");
         var resultado = await Task.Run(() => servico.Criar("KillPilot: teste do ponto de restauração"));

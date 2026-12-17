@@ -18,16 +18,24 @@ public sealed class FluxoDeDesinstalacao(
     Func<IReadOnlyList<ProgramaInstalado>> listarInstalados)
 {
     /// <summary>Monta o fluxo com as peças reais. A simulação pedida pode ser mantida ligada pela <c>TravaDeSeguranca</c>.</summary>
-    public static FluxoDeDesinstalacao Criar(bool simulacaoPedida)
+    public static FluxoDeDesinstalacao Criar(bool simulacaoPedida) =>
+        CriarCom(simulacaoPedida, new LancadorReal(), new RestauracaoWmi());
+
+    /// <summary>INTERNAL (testes): o mesmo fluxo com lançador de processos e sistema de restauração substituíveis.</summary>
+    internal static FluxoDeDesinstalacao CriarCom(bool simulacaoPedida, ILancadorDeProcessos lancador, IRestauracaoDoSistema restauracao)
     {
         var opcoes = new OpcoesQuarentena();
         var log = new LogDeOperacoes(opcoes.PastaDosLogs);
         var operacoes = OperacoesDestrutivas.ComExecutorReal(
             new Protecao.ListaProtecao(Protecao.AmbienteDoSistema.Atual()), new GerenciadorManifesto(opcoes.ArquivoDoManifesto), log, opcoes, simulacaoPedida);
         var leitor = new LeitorProgramas();
+
+        // A MESMA trava das operações destrutivas: simulação efetiva (forçada fora do Sandbox) vale também para o
+        // desinstalador oficial e para o ponto de restauração.
+        var simulacao = operacoes.Simulacao;
         return new FluxoDeDesinstalacao(
-            new PontoDeRestauracao(new RestauracaoWmi(), log),
-            new DesinstaladorOficial(() => leitor.Listar(), log),
+            new PontoDeRestauracao(restauracao, log, simulacao),
+            new DesinstaladorOficial(() => leitor.Listar(), log, lancador, simulacao),
             VarreduraResiduos.Padrao(),
             operacoes,
             () => leitor.Listar());
@@ -49,10 +57,11 @@ public sealed class FluxoDeDesinstalacao(
     public void GuardarListaDeAntes() => ProgramasAntes = listarInstalados();
 
     /// <summary>Passo 2: guarda a lista atual e roda o desinstalador oficial (com a janela dele, salvo teste).</summary>
-    public ResultadoDesinstalador Remover(ProgramaInstalado programa, bool silencioso, CancellationToken ct)
+    public ResultadoDesinstalador Remover(
+        ProgramaInstalado programa, bool silencioso, CancellationToken ct, Func<IReadOnlyList<ProcessoNoJob>, bool>? esperarMais = null)
     {
         GuardarListaDeAntes();
-        UltimoResultado = desinstalador.Executar(programa, silencioso, null, ct);
+        UltimoResultado = desinstalador.Executar(programa, silencioso, null, ct, esperarMais);
         return UltimoResultado;
     }
 
@@ -62,7 +71,7 @@ public sealed class FluxoDeDesinstalacao(
     /// ou ele estourou o tempo, devolve lista vazia: nada é oferecido e nada é tocado.
     /// </remarks>
     public IReadOnlyList<Residuo> ProcurarResiduos(ProgramaInstalado programa, CancellationToken ct) =>
-        UltimoResultado is { PodeProcurarResiduos: false }
+        UltimoResultado is { Simulado: false, PodeProcurarResiduos: false }
             ? []
             : varredura.Executar(programa, ProgramasAntes, ct);
 

@@ -4,8 +4,10 @@ namespace KillPilot.App;
 
 public partial class App : Application
 {
-    /// <summary>Modo isolado: só cria o ponto de restauração e mostra o resultado.</summary>
+#if DEBUG
+    /// <summary>Modo isolado (só Debug, usado pelo verificar-host): cria o ponto de restauração e mostra o resultado.</summary>
     public const string ArgumentoTestarPontoRestauracao = "--testar-ponto-restauracao";
+#endif
 
     private static Window? _principal;
     private Window? _janela;
@@ -66,8 +68,12 @@ public partial class App : Application
         }
 #endif
 
+#if DEBUG
         var modoIsolado = linha.Any(a => string.Equals(a, ArgumentoTestarPontoRestauracao, StringComparison.OrdinalIgnoreCase));
         _janela = modoIsolado ? new TestePontoRestauracaoWindow() : new MainWindow();
+#else
+        _janela = new MainWindow();
+#endif
         _janela.Activate();
         _principal = _janela;
         AplicarTema(KillPilot.Core.Configuracoes.ConfiguracoesDoApp.Carregar(KillPilot.Core.Configuracoes.ConfiguracoesDoApp.ArquivoPadrao).Tema);

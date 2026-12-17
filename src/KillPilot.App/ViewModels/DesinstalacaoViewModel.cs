@@ -54,6 +54,12 @@ public sealed partial class DesinstalacaoViewModel : ObservableObject
     /// <summary>Pergunta se continua sem ponto de restauração (a página mostra o diálogo; Cancelar é o padrão).</summary>
     public Func<ResultadoPonto, Task<bool>>? ContinuarSemPonto { get; set; }
 
+    /// <summary>
+    /// Tempo-limite do desinstalador: recebe os processos que ainda estão no job e devolve true ("Esperar mais") ou
+    /// false ("Parar de esperar"). O KillPilot nunca encerra processos.
+    /// </summary>
+    public Func<IReadOnlyList<ProcessoNoJob>, Task<bool>>? PerguntarEsperarMais { get; set; }
+
     public ObservableCollection<ResiduoMarcavel> Arquivos { get; } = [];
 
     public ObservableCollection<ResiduoMarcavel> Registro { get; } = [];
@@ -129,12 +135,16 @@ public sealed partial class DesinstalacaoViewModel : ObservableObject
         {
             Passo = PassoDaDesinstalacao.Remover;
 
-            // Ponto de restauração (só em remoção real e se a opção está ligada).
-            if (!Simulacao && _configuracoes.CriarPontoDeRestauracao)
+            // Ponto de restauração. O Core decide: em simulação (ou com a trava ativa) devolve Simulado e não toca o Windows.
+            if (_configuracoes.CriarPontoDeRestauracao)
             {
                 Status = "Criando o ponto de restauração…";
                 var ponto = await Task.Run(() => _fluxo.CriarPonto(Programa), ct);
-                if (ponto.Tipo != ResultadoPontoTipo.Criado)
+                if (ponto.Tipo == ResultadoPontoTipo.Simulado)
+                {
+                    Relatorio.Add("Simulação: o ponto de restauração não foi criado.");
+                }
+                else if (ponto.Tipo != ResultadoPontoTipo.Criado)
                 {
                     var continuar = ContinuarSemPonto is not null && await ContinuarSemPonto(ponto);
                     if (!continuar)
@@ -145,21 +155,20 @@ public sealed partial class DesinstalacaoViewModel : ObservableObject
                 }
             }
 
-            // Desinstalador oficial.
-            if (Simulacao)
+            // Desinstalador oficial. O Core decide: em simulação (ou com a trava ativa) devolve Simulado e não lança nada.
+            Status = Simulacao ? "Simulação: nada será executado…" : "O desinstalador do programa está aberto. Conclua nele e volte aqui…";
+            var resDes = await Task.Run(() => _fluxo.Remover(Programa, silencioso: false, ct, EsperarMais), ct);
+            if (resDes.Simulado)
             {
                 Relatorio.Add("Simulação: o desinstalador oficial não foi executado.");
-                await Task.Run(_fluxo.GuardarListaDeAntes, ct); // só guarda a lista de antes: NADA é executado
             }
             else
             {
-                Status = "O desinstalador do programa está aberto. Conclua nele e volte aqui…";
-                var r = await Task.Run(() => _fluxo.Remover(Programa, silencioso: false, ct), ct);
-                Relatorio.Add(r.Mensagem);
-                if (!r.PodeProcurarResiduos)
+                Relatorio.Add(resDes.Mensagem);
+                if (!resDes.PodeProcurarResiduos)
                 {
-                    ResumoFinal = r.TempoEsgotado
-                        ? $"{r.Mensagem} Nada foi movido para a quarentena."
+                    ResumoFinal = resDes.TempoEsgotado
+                        ? $"{resDes.Mensagem} Nada foi movido para a quarentena."
                         : $"{ResultadoDesinstalador.AvisoNaoConcluida}. Nada foi movido para a quarentena.";
                     Passo = PassoDaDesinstalacao.Concluido;
                     return;
@@ -189,6 +198,9 @@ public sealed partial class DesinstalacaoViewModel : ObservableObject
             Status = string.Empty;
         }
     }
+
+    private bool EsperarMais(IReadOnlyList<ProcessoNoJob> processos) =>
+        PerguntarEsperarMais is not null && PerguntarEsperarMais(processos).GetAwaiter().GetResult();
 
     public void AoMarcar() => AtualizarMarcados();
 

@@ -46,7 +46,7 @@ if ($LASTEXITCODE -ne 0) { throw 'O publish do app falhou.' }
 $dllRelease = [IO.File]::ReadAllBytes((Join-Path $pastaApp 'KillPilot.App.dll'))
 foreach ($desloc in 0, 1) {
     $texto = [Text.Encoding]::Unicode.GetString($dllRelease, $desloc, $dllRelease.Length - 2)
-    foreach ($proibido in '--poc', '--captura') {
+    foreach ($proibido in '--poc', '--captura', '--testar-ponto-restauracao') {
         if ($texto.Contains($proibido)) { throw "A build Release contém '$proibido': esses modos só podem existir na build Debug." }
     }
 }

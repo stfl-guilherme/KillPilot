@@ -6,23 +6,41 @@ namespace KillPilot.Core.Desinstalacao;
 
 /// <summary>
 /// Job Object do Windows: junta o desinstalador e TODOS os processos que ele disparar (NSIS se copia para Temp,
-/// Squirrel lança outro processo). Dá para esperar o fim da árvore inteira, não só do primeiro processo.
+/// Squirrel lança outro). Dá para esperar a árvore inteira. Sem limites: nunca encerra nada
+/// (JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE desligado) e não expõe "terminar job".
 /// </summary>
 internal sealed class JobDeProcessos : IDisposable
 {
-    private const int InformacaoBasicaDeContabilidade = 1;
+    private const int ListaDeIdsDoJob = 3;            // JobObjectBasicProcessIdList
+    private const int LimitesEstendidos = 9;          // JobObjectExtendedLimitInformation
+    private const int MaximoDeIds = 256;
 
     [StructLayout(LayoutKind.Sequential)]
-    private struct ContabilidadeBasica
+    private struct LimiteBasico
     {
-        public long TotalUserTime;
-        public long TotalKernelTime;
-        public long ThisPeriodTotalUserTime;
-        public long ThisPeriodTotalKernelTime;
-        public uint TotalPageFaultCount;
-        public uint TotalProcesses;
-        public uint ActiveProcesses;
-        public uint TotalTerminatedProcesses;
+        public long PerProcessUserTimeLimit;
+        public long PerJobUserTimeLimit;
+        public uint LimitFlags;
+        public UIntPtr MinimumWorkingSetSize;
+        public UIntPtr MaximumWorkingSetSize;
+        public uint ActiveProcessLimit;
+        public UIntPtr Affinity;
+        public uint PriorityClass;
+        public uint SchedulingClass;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct ContadoresDeIo
+    {
+        public ulong ReadOperationCount, WriteOperationCount, OtherOperationCount, ReadTransferCount, WriteTransferCount, OtherTransferCount;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct LimiteEstendido
+    {
+        public LimiteBasico Basico;
+        public ContadoresDeIo Io;
+        public UIntPtr ProcessMemoryLimit, JobMemoryLimit, PeakProcessMemoryUsed, PeakJobMemoryUsed;
     }
 
     [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
@@ -34,11 +52,7 @@ internal sealed class JobDeProcessos : IDisposable
 
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool QueryInformationJobObject(IntPtr job, int classe, out ContabilidadeBasica info, int tamanho, IntPtr retorno);
-
-    [DllImport("kernel32.dll", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool TerminateJobObject(IntPtr job, uint codigo);
+    private static extern bool QueryInformationJobObject(IntPtr job, int classe, IntPtr info, int tamanho, IntPtr retorno);
 
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
@@ -55,7 +69,7 @@ internal sealed class JobDeProcessos : IDisposable
         }
     }
 
-    /// <summary>False se não deu para colocar o processo no job (aí só o processo principal é esperado).</summary>
+    /// <summary>False se não deu para colocar o processo no job (aí só o processo principal é acompanhado).</summary>
     public bool Adicionar(Process processo)
     {
         try
@@ -68,17 +82,48 @@ internal sealed class JobDeProcessos : IDisposable
         }
     }
 
-    /// <summary>Quantos processos do job ainda estão vivos (0 = a árvore inteira terminou).</summary>
-    public uint Ativos() =>
-        QueryInformationJobObject(_job, InformacaoBasicaDeContabilidade, out var info, Marshal.SizeOf<ContabilidadeBasica>(), IntPtr.Zero)
-            ? info.ActiveProcesses
-            : 0;
-
-    public void Encerrar()
+    /// <summary>IDs dos processos que ainda estão vivos no job (vazio = a árvore inteira terminou).</summary>
+    public IReadOnlyList<int> IdsAtivos()
     {
-        if (_job != IntPtr.Zero)
+        // Estrutura: DWORD total, DWORD naLista, ULONG_PTR[] ids.
+        var tamanho = 8 + (IntPtr.Size * MaximoDeIds);
+        var buffer = Marshal.AllocHGlobal(tamanho);
+        try
         {
-            TerminateJobObject(_job, 1);
+            if (!QueryInformationJobObject(_job, ListaDeIdsDoJob, buffer, tamanho, IntPtr.Zero))
+            {
+                return [];
+            }
+
+            var naLista = Marshal.ReadInt32(buffer, 4);
+            var ids = new List<int>(naLista);
+            for (var i = 0; i < naLista && i < MaximoDeIds; i++)
+            {
+                ids.Add((int)Marshal.ReadIntPtr(buffer, 8 + (i * IntPtr.Size)));
+            }
+
+            return ids;
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(buffer);
+        }
+    }
+
+    /// <summary>LimitFlags do job. Deve ser 0: nada de KILL_ON_JOB_CLOSE (0x2000).</summary>
+    public uint FlagsDeLimite()
+    {
+        var tamanho = Marshal.SizeOf<LimiteEstendido>();
+        var buffer = Marshal.AllocHGlobal(tamanho);
+        try
+        {
+            return QueryInformationJobObject(_job, LimitesEstendidos, buffer, tamanho, IntPtr.Zero)
+                ? Marshal.PtrToStructure<LimiteEstendido>(buffer).Basico.LimitFlags
+                : uint.MaxValue;
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(buffer);
         }
     }
 

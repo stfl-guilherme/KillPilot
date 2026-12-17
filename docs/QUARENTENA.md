@@ -8,9 +8,12 @@ Nada é apagado direto. A única classe que apaga ou move algo do usuário é
 | O quê | Onde |
 | --- | --- |
 | Pastas e arquivos | Pasta oculta e de sistema `.KillPilotQuarentena` na **raiz do mesmo volume** do item, com ACL só para Administradores e SYSTEM. Cada item fica em `.KillPilotQuarentena\<id>\<nome original>` |
-| Manifesto | `%ProgramData%\KillPilot\quarentena.json` (um só, central) |
+| Manifesto | `%ProgramData%\KillPilot\quarentena.json` (um só, central; gravação atômica com `.bak` e mutex nomeado) |
 | Backups de chaves | `%ProgramData%\KillPilot\registro\<id>.reg` |
 | Log | `%ProgramData%\KillPilot\logs\killpilot-AAAAMMDD.log` |
+
+`%ProgramData%\KillPilot` é criada com ACL só para Administradores e SYSTEM (o app recusa a pasta se for um link ou tiver dono
+estranho). O `.reg` só é aceito se estiver em `registro\` e só tiver o cabeçalho e a chave esperados.
 
 **Por que uma quarentena por volume:** mover uma pasta dentro do mesmo disco é só renomear
 (instantâneo e sem risco de perder dados no meio). Entre volumes seria copiar e depois apagar. Se a
@@ -40,7 +43,16 @@ Antes de qualquer coisa, tudo passa pela **lista de proteção**. Na restauraç�
 ## Modo simulação
 
 Ligado por padrão. Faz todas as verificações (proteção, existência, conflito) e registra no log
-`SIMULAÇÃO: ...`, mas não altera disco, registro nem manifesto.
+`SIMULAÇÃO: ...`, mas não altera disco, registro nem manifesto. Fora do Windows Sandbox a **trava do Core** mantém a
+simulação ligada mesmo que a configuração a desligue (ver [ARQUITETURA.md](ARQUITETURA.md)). O mesmo vale para o
+desinstalador oficial e para o ponto de restauração.
+
+## Prazo de 30 dias e Histórico
+
+A tela Histórico lê o manifesto real: mostra o total ocupado pela quarentena, "Dia N de 30" (âmbar a partir do dia 7) e,
+a partir do dia 30, **"Prazo vencido"** com "Apagar definitivamente" em destaque. Nada é apagado sozinho: apagar
+definitivamente é sempre manual e exige confirmação. Ao abrir o app, `ReconciliarPendentes()` resolve itens `EmAndamento`
+deixados por uma queda (só o manifesto; não faz nada em simulação).
 
 ## Executor (interface) e testes
 
@@ -52,5 +64,8 @@ proteção bloqueia **antes** de qualquer ação, sem depender do modo simulaç�
 
 ## Fora da classe única
 
-O manifesto e o log são arquivos do próprio app (não dados do usuário), por isso são gravados fora
-da classe `OperacoesDestrutivas`.
+O manifesto, o log e o `configuracoes.json` são arquivos do próprio app (não dados do usuário), por isso são gravados
+fora da classe `OperacoesDestrutivas`. O lançamento do desinstalador oficial e a criação do ponto de restauração também
+ficam fora dela (não apagam nada), mas passam pela mesma trava. A lista completa, com o teste de cada item, está em
+[AUDITORIA-DE-EFEITOS.md](AUDITORIA-DE-EFEITOS.md); o teste `AuditoriaDeEfeitosTests` falha se uma API com efeito aparecer
+em arquivo não auditado.

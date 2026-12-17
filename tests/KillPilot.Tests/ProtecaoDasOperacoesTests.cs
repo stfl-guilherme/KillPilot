@@ -184,6 +184,53 @@ public sealed class ProtecaoDasOperacoesTests : IDisposable
     }
 
     [Fact]
+    public void Simulacao_de_restauracao_nao_chama_o_executor()
+    {
+        var quarentena = Path.Combine(_raiz, "quarentena");
+        var id = Guid.NewGuid();
+        var naQuarentena = Path.Combine(quarentena, id.ToString("N"), "Programa");
+        Directory.CreateDirectory(naQuarentena);
+        var volume = Volumes.IdDoVolume(naQuarentena)!;
+        var raizDoVolume = Volumes.RaizDoVolume(volume)!;
+        Manifesto().Gravar(new ItemQuarentena
+        {
+            Id = id, Programa = "X", Regra = "F2", Tipo = TipoItem.Pasta, Estado = EstadoItem.EmQuarentena, DataUtc = DateTime.UtcNow,
+            VolumeId = volume, CaminhoOriginal = Path.Combine(_raiz, "origem-restaurada", "Programa"),
+            CaminhoNaQuarentena = Path.GetRelativePath(raizDoVolume, naQuarentena),
+        });
+        var executor = new ExecutorFalso();
+
+        var r = Criar(executor, simulacao: true).Restaurar(id);
+
+        Assert.Equal(ResultadoTipo.Simulado, r.Tipo);
+        Assert.Empty(executor.Chamadas);
+        Assert.True(Directory.Exists(naQuarentena));
+        Assert.False(Directory.Exists(Path.Combine(_raiz, "origem-restaurada")));
+    }
+
+    [Fact]
+    public void Simulacao_de_apagar_definitivamente_nao_chama_o_executor()
+    {
+        var id = Guid.NewGuid();
+        var naQuarentena = Path.Combine(_raiz, "quarentena", id.ToString("N"), "Programa");
+        Directory.CreateDirectory(naQuarentena);
+        var volume = Volumes.IdDoVolume(naQuarentena)!;
+        Manifesto().Gravar(new ItemQuarentena
+        {
+            Id = id, Programa = "X", Regra = "F2", Tipo = TipoItem.Pasta, Estado = EstadoItem.EmQuarentena, DataUtc = DateTime.UtcNow,
+            VolumeId = volume, CaminhoOriginal = Path.Combine(_raiz, "origem", "Programa"),
+            CaminhoNaQuarentena = Path.GetRelativePath(Volumes.RaizDoVolume(volume)!, naQuarentena),
+        });
+        var executor = new ExecutorFalso();
+
+        var r = Criar(executor, simulacao: true).ApagarDefinitivamente(id);
+
+        Assert.Equal(ResultadoTipo.Simulado, r.Tipo);
+        Assert.Empty(executor.Chamadas);
+        Assert.True(Directory.Exists(naQuarentena));
+    }
+
+    [Fact]
     public void Simulacao_de_chave_nao_chama_o_executor()
     {
         var caminho = CriarChaveDeTeste();

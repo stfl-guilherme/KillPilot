@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using System.Diagnostics;
 using KillPilot.Core.Programas;
 using KillPilot.Core.Quarentena;
 using KillPilot.Core.Residuos;
@@ -21,7 +20,8 @@ public sealed record ResultadoDesinstalador(
     bool TempoEsgotado,
     SituacaoDoPrograma Situacao,
     string Mensagem,
-    bool ExecutavelAindaExiste = false)
+    bool ExecutavelAindaExiste = false,
+    bool Simulado = false)
 {
     public bool Removido => Situacao == SituacaoDoPrograma.Removido;
 
@@ -38,15 +38,30 @@ public sealed record ResultadoDesinstalador(
 /// Roda o desinstalador oficial do programa e ESPERA terminar. Não apaga nada por conta própria (rodar o
 /// desinstalador do próprio programa não passa pela classe de operações destrutivas: é o programa que se remove).
 /// </summary>
-public sealed class DesinstaladorOficial(Func<IReadOnlyList<ProgramaInstalado>> listarInstalados, LogDeOperacoes log)
+public sealed class DesinstaladorOficial(
+    Func<IReadOnlyList<ProgramaInstalado>> listarInstalados,
+    LogDeOperacoes log,
+    ILancadorDeProcessos lancador,
+    bool simulacao = true)
 {
+    private static readonly string[] Navegadores = ["chrome", "msedge", "firefox", "brave", "opera", "vivaldi", "iexplore", "waterfox"];
+
+    /// <summary>Navegador aberto pelo desinstalador (página "obrigado") não conta como "ainda está desinstalando".</summary>
+    private static bool EhNavegador(ProcessoNoJob p) => Navegadores.Contains(p.Nome, StringComparer.OrdinalIgnoreCase);
+
     /// <summary>Quanto esperar a entrada sumir depois que o processo terminou (alguns desinstaladores se relançam).</summary>
     public TimeSpan EsperaPelaRemocao { get; init; } = TimeSpan.FromSeconds(30);
 
     /// <summary>Tempo máximo para a árvore inteira de processos terminar (usado quando <c>limite</c> não é informado).</summary>
     public TimeSpan LimitePadrao { get; init; } = TimeSpan.FromMinutes(30);
 
-    public ResultadoDesinstalador Executar(ProgramaInstalado programa, bool silencioso, TimeSpan? limite, CancellationToken cancelamento = default)
+    /// <param name="esperarMais">
+    /// Chamado quando o tempo-limite estoura, com os processos que ainda estão no job. Devolve true para esperar mais um
+    /// período, false para PARAR DE ESPERAR. Sem ele, estourar o tempo = parar de esperar. NENHUM processo é encerrado pelo app.
+    /// </param>
+    public ResultadoDesinstalador Executar(
+        ProgramaInstalado programa, bool silencioso, TimeSpan? limite, CancellationToken cancelamento = default,
+        Func<IReadOnlyList<ProcessoNoJob>, bool>? esperarMais = null)
     {
         var comando = ComandoDeDesinstalacao.Montar(programa, silencioso);
         if (comando is null)
@@ -60,32 +75,47 @@ public sealed class DesinstaladorOficial(Func<IReadOnlyList<ProgramaInstalado>> 
             return Falha($"O desinstalador não foi encontrado: {comando.Executavel}", programa);
         }
 
+        // Simulação / trava: NADA é lançado.
+        if (simulacao)
+        {
+            var aviso = $"SIMULAÇÃO: executaria o desinstalador de \"{programa.Nome}\": {executavel} {comando.Argumentos}";
+            log.Info(aviso);
+            return new ResultadoDesinstalador(false, null, false, SituacaoAtual(programa), aviso, Simulado: true);
+        }
+
         log.Info($"Desinstalando \"{programa.Nome}\": {executavel} {comando.Argumentos}");
         int codigo;
         var espera = limite ?? LimitePadrao;
         try
         {
-            var info = new ProcessStartInfo(executavel, comando.Argumentos) { UseShellExecute = false };
-            using var job = new JobDeProcessos();
-            using var processo = Process.Start(info) ?? throw new InvalidOperationException("O processo não iniciou.");
-            var noJob = job.Adicionar(processo);
-            using var registro = cancelamento.Register(() => { job.Encerrar(); TentarEncerrar(processo); });
+            using var processo = lancador.Iniciar(executavel, comando.Argumentos);
 
-            // Espera o processo E todos os que ele disparar (NSIS copia-se para Temp; Squirrel lança outro).
+            // Espera o processo E todos os que ele disparar. NUNCA encerra nada.
             var fim = DateTime.UtcNow + espera;
             while (true)
             {
-                var terminou = processo.HasExited && (!noJob || job.Ativos() == 0);
-                if (terminou || cancelamento.IsCancellationRequested)
+                var ativos = processo.ProcessosAtivos().Where(p => !EhNavegador(p)).ToList();
+                if (processo.Terminou && ativos.Count == 0)
                 {
                     break;
                 }
 
+                if (cancelamento.IsCancellationRequested)
+                {
+                    var msg = "Você saiu da tela: o KillPilot parou de esperar. O desinstalador continua rodando (nada foi encerrado) e nenhum resíduo será procurado.";
+                    log.Aviso(msg);
+                    return new ResultadoDesinstalador(true, null, true, SituacaoAtual(programa), msg, ExecutavelPresente(programa));
+                }
+
                 if (DateTime.UtcNow >= fim)
                 {
-                    job.Encerrar();
-                    TentarEncerrar(processo);
-                    var aviso = $"O desinstalador de \"{programa.Nome}\" passou de {espera.TotalMinutes:0.#} minuto(s) e foi encerrado. Nada será removido dos resíduos.";
+                    if (esperarMais?.Invoke(ativos) == true)
+                    {
+                        fim = DateTime.UtcNow + espera;
+                        continue;
+                    }
+
+                    var aviso = $"Parou de esperar o desinstalador de \"{programa.Nome}\" ({ativos.Count} processo(s) ainda no job). Nada foi encerrado e nenhum resíduo será procurado.";
                     log.Aviso(aviso);
                     return new ResultadoDesinstalador(true, null, true, SituacaoAtual(programa), aviso, ExecutavelPresente(programa));
                 }
@@ -93,9 +123,9 @@ public sealed class DesinstaladorOficial(Func<IReadOnlyList<ProgramaInstalado>> 
                 Thread.Sleep(250);
             }
 
-            codigo = processo.HasExited ? processo.ExitCode : -1;
+            codigo = processo.CodigoDeSaida ?? -1;
         }
-        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
+        catch (Win32Exception ex)
         {
             return Falha($"Não foi possível iniciar o desinstalador: {ex.Message}", programa);
         }
@@ -180,15 +210,4 @@ public sealed class DesinstaladorOficial(Func<IReadOnlyList<ProgramaInstalado>> 
         return File.Exists(executavel) ? Path.GetFullPath(executavel) : null;
     }
 
-    private static void TentarEncerrar(Process processo)
-    {
-        try
-        {
-            processo.Kill(entireProcessTree: true);
-        }
-        catch (Exception ex) when (ex is InvalidOperationException or Win32Exception or NotSupportedException)
-        {
-            // já terminou
-        }
-    }
 }

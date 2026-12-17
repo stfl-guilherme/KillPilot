@@ -39,10 +39,12 @@ internal static class ModoSemJanela
         }
 #endif
 
+#if DEBUG
         if (Tem(args, App.ArgumentoTestarPontoRestauracao))
         {
             return Ponto(saida);
         }
+#endif
 
         return null;
     }
@@ -71,11 +73,12 @@ internal static class ModoSemJanela
     }
 #endif
 
+#if DEBUG
     private static int Ponto(string saida)
     {
         var log = new LogDeOperacoes(new OpcoesQuarentena().PastaDosLogs);
         log.Info("Modo --testar-ponto-restauracao sem janela.");
-        var r = new PontoDeRestauracao(new RestauracaoWmi(), log).Criar("KillPilot: teste do ponto de restauração");
+        var r = PontoDeRestauracao.ParaVerificacaoDoHost(new RestauracaoWmi(), log).Criar("KillPilot: teste do ponto de restauração");
         Gravar(saida, new
         {
             modo = "ponto-de-restauracao",
@@ -89,6 +92,7 @@ internal static class ModoSemJanela
         });
         return 0;
     }
+#endif
 
     private static void Gravar(string arquivo, object conteudo)
     {

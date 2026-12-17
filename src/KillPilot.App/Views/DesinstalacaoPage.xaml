@@ -50,7 +50,10 @@
 
         <StackPanel Grid.Row="1" Spacing="4">
             <TextBlock Text="{x:Bind ViewModel.NomeDoPrograma}" Style="{StaticResource TitleTextBlockStyle}" TextTrimming="CharacterEllipsis" />
-            <TextBlock Text="{x:Bind ViewModel.TextoDoPasso, Mode=OneWay}" Style="{StaticResource KpLegendaStyle}" AutomationProperties.LiveSetting="Polite" />
+            <!-- Título do passo: recebe o foco quando o passo muda (leitor de tela e teclado seguem o fluxo). -->
+            <ContentControl x:Name="TituloDoPasso" IsTabStop="True" UseSystemFocusVisuals="True" HorizontalAlignment="Left"
+                            Content="{x:Bind ViewModel.TextoDoPasso, Mode=OneWay}" AutomationProperties.HeadingLevel="Level2"
+                            AutomationProperties.LiveSetting="Polite" Foreground="{ThemeResource KpTextSecondary}" FontSize="12" />
         </StackPanel>
 
         <StackPanel Grid.Row="2" Spacing="8">

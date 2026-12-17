@@ -46,7 +46,7 @@ public sealed class PontoDeRestauracaoTests : IDisposable
         public TimeSpan LimiteDeFrequencia() => Limite;
     }
 
-    private PontoDeRestauracao Criar(SistemaFalso sistema) => new(sistema, new LogDeOperacoes(_pastaLog));
+    private PontoDeRestauracao Criar(SistemaFalso sistema) => PontoDeRestauracao.ParaVerificacaoDoHost(sistema, new LogDeOperacoes(_pastaLog));
 
     [Fact]
     public void Sucesso_so_e_declarado_quando_o_ponto_novo_aparece()

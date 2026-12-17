@@ -13,6 +13,9 @@ public enum ResultadoPontoTipo
     /// <summary>O Windows não criou porque já existe um ponto recente (limite de frequência).</summary>
     LimiteDeFrequencia,
 
+    /// <summary>Simulação (ou trava ativa): nenhum ponto foi criado e o Windows nem foi consultado.</summary>
+    Simulado,
+
     /// <summary>Qualquer outra falha, inclusive "o Windows não criou e não sabemos por quê".</summary>
     Falhou,
 }
@@ -45,13 +48,24 @@ public interface IRestauracaoDoSistema
 /// (1 ponto a cada 24 h por padrão) a chamada "dá certo" (código 0) mas NÃO cria o ponto. Por isso
 /// o sucesso só é declarado quando um ponto novo aparece na lista depois da chamada.
 /// </summary>
-public sealed class PontoDeRestauracao(IRestauracaoDoSistema sistema, LogDeOperacoes log)
+public sealed class PontoDeRestauracao(IRestauracaoDoSistema sistema, LogDeOperacoes log, bool simulacao = true)
 {
+    /// <summary>
+    /// INTERNAL (só testes e a build Debug do app, para o verificar-host): cria pontos DE VERDADE sem passar pela trava.
+    /// O app distribuído usa <see cref="Desinstalacao.FluxoDeDesinstalacao.Criar"/>, que respeita a trava.
+    /// </summary>
+    internal static PontoDeRestauracao ParaVerificacaoDoHost(IRestauracaoDoSistema sistema, LogDeOperacoes log) => new(sistema, log, simulacao: false);
+
     /// <summary>ERROR_SERVICE_DISABLED: o serviço/proteção de restauração está desligado.</summary>
     public const uint ErroServicoDesligado = 1058;
 
     public ResultadoPonto Criar(string descricao)
     {
+        if (simulacao)
+        {
+            return Registrar(new ResultadoPonto(ResultadoPontoTipo.Simulado, $"SIMULAÇÃO: criaria o ponto de restauração \"{descricao}\"."));
+        }
+
         IReadOnlyList<PontoExistente> antes;
         try
         {

@@ -24,7 +24,7 @@ public sealed record RelatorioPoc(IReadOnlyList<PassoPoc> Passos)
 /// As criações são feitas aqui (criar não é destrutivo); toda REMOÇÃO passa pela classe única
 /// <see cref="OperacoesDestrutivas"/>, então a PoC também exercita a quarentena e a restauração.
 /// </summary>
-public sealed class VerificacaoDeRegistro(OperacoesDestrutivas operacoes, string nomeDaChave = VerificacaoDeRegistro.NomePadrao, bool incluirHklm = true)
+internal sealed class VerificacaoDeRegistro(OperacoesDestrutivas operacoes, string nomeDaChave = VerificacaoDeRegistro.NomePadrao, bool incluirHklm = true)
 {
     public const string NomePadrao = "KillPilotTeste";
 
@@ -81,6 +81,12 @@ public sealed class VerificacaoDeRegistro(OperacoesDestrutivas operacoes, string
 
     private void Criar()
     {
+        // Esta é a única criação de chave fora do executor: só vale em escopo de teste e só com nome "KillPilotTeste*".
+        if (!operacoes.EscopoDeTeste || !nomeDaChave.StartsWith(NomePadrao, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException("A prova de conceito só roda em escopo de teste e só com chaves KillPilotTeste*.");
+        }
+
         foreach (var (_, hive, _, caminho) in Alvos())
         {
             using var raiz = RegistryKey.OpenBaseKey(hive, RegistryView.Registry64);
