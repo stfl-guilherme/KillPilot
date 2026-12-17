@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="KillPilot.App.TestePontoRestauracaoWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="KillPilot: teste do ponto de restauração">
+
+    <Window.SystemBackdrop>
+        <MicaBackdrop />
+    </Window.SystemBackdrop>
+
+    <Grid Padding="32" RowSpacing="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Teste do ponto de restauração" Style="{StaticResource TitleTextBlockStyle}" />
+
+        <TextBlock Grid.Row="1" TextWrapping="Wrap" Style="{StaticResource KpLegendaStyle}"
+                   Text="Modo isolado: só cria o ponto de restauração e mostra o resultado. Não varre nem remove nada." />
+
+        <Border Grid.Row="2" Style="{StaticResource KpCartaoStyle}" Padding="20">
+            <StackPanel Spacing="10">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <ProgressRing x:Name="Anel" IsActive="True" Width="24" Height="24" />
+                    <TextBlock x:Name="Titulo" Text="Criando o ponto de restauração…" Style="{StaticResource SubtitleTextBlockStyle}"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock x:Name="Mensagem" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                <TextBlock x:Name="Detalhes" TextWrapping="Wrap" IsTextSelectionEnabled="True" Style="{StaticResource KpMonoStyle}" />
+            </StackPanel>
+        </Border>
+
+        <Button Grid.Row="3" x:Name="Fechar" Content="Fechar" HorizontalAlignment="Right" IsEnabled="False"
+                Click="AoFechar" />
+    </Grid>
+</Window>

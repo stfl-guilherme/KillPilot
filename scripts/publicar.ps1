@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Gera o pacote portátil do KillPilot (x64, self-contained, não empacotado) para copiar para a VM.
 

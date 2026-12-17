@@ -4,4 +4,8 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <RootNamespace>KillPilot.Core</RootNamespace>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- WMI: classe SystemRestore (ponto de restauração). -->
+    <PackageReference Include="System.Management" />
+  </ItemGroup>
 </Project>

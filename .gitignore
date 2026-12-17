@@ -40,3 +40,6 @@ Desktop.ini
 
 # Claude Code (configuração local, não compartilhada)
 .claude/settings.local.json
+
+# Teste no Windows Sandbox (instaladores e resultados ficam fora do git)
+sandbox/
