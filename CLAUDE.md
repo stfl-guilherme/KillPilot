@@ -24,9 +24,9 @@ permissões ou configurações do repositório no GitHub.
 - O usuário é júnior: explicar em português do Brasil a lógica das decisões
   importantes, curto e direto. Ser crítico e verificar APIs antes de depender delas.
 - Ao mudar algo existente, dizer exatamente o que muda; não reescrever arquivos inteiros.
-- Seguir pelos marcos sem parar para revisão. Cada marco em uma branch criada a
-  partir da branch do marco anterior, com PR aberto para a `main`. **Não fazer merge.**
-- Descrição de cada PR: "Como testar" passo a passo e o que ficou pendente.
+- Seguir pelos marcos sem parar para revisão. Commits direto na `main`, sem
+  branches nem PRs, e sem coautoria. Um ou mais commits por marco, com mensagens claras.
+- Ao fim de cada marco, resumir no chat o "Como testar" passo a passo e o que ficou pendente.
 - Lembrar, nos passos de teste, que remoção real só em máquina virtual.
 
 ### Paradas obrigatórias (parar e chamar o usuário)

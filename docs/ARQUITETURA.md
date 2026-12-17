@@ -129,8 +129,8 @@ boas-vindas, instalador, outros idiomas.
 
 ## Marcos
 
-Cada marco fica em uma branch criada a partir da branch do marco anterior, com
-um PR aberto para a `main`. Os PRs são revisados e mesclados na ordem.
+Os commits vão direto na `main`, sem branches nem PRs. Ao fim de cada marco, o
+passo a passo de teste e as pendências são resumidos no chat.
 
 0. Preparar o repositório (sem código do app).
 1. Prova de conceito: listar programas e apagar uma chave de teste, como admin,
