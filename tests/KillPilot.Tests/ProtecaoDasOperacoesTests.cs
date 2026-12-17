@@ -208,6 +208,93 @@ public sealed class ProtecaoDasOperacoesTests : IDisposable
         Assert.False(Directory.Exists(Path.Combine(_raiz, "origem-restaurada")));
     }
 
+    // ---- chave e valor de registro: restaurar e apagar definitivamente, SEMPRE em simulação com executor que falha se chamado
+
+    private (Guid Id, string Caminho, string ArquivoReg) ItemDeChaveNaQuarentena()
+    {
+        var id = Guid.NewGuid();
+        var caminho = $@"Software\KillPilotTeste-{Guid.NewGuid():N}"; // não existe no registro: o teste só LÊ
+        var arquivoReg = Path.Combine(Opcoes().PastaDosBackupsReg, id.ToString("N") + ".reg");
+        Directory.CreateDirectory(Path.GetDirectoryName(arquivoReg)!);
+        File.WriteAllText(arquivoReg, "Windows Registry Editor Version 5.00\r\n\r\n[HKEY_CURRENT_USER\\" + caminho + "]\r\n");
+        Manifesto().Gravar(new ItemQuarentena
+        {
+            Id = id, Programa = "X", Regra = "F5", Tipo = TipoItem.ChaveRegistro, Estado = EstadoItem.EmQuarentena, DataUtc = DateTime.UtcNow,
+            Raiz = RaizRegistro.CurrentUser, Visao = VisaoRegistro.Visao64, CaminhoChave = caminho, ArquivoReg = arquivoReg,
+        });
+        return (id, caminho, arquivoReg);
+    }
+
+    private Guid ItemDeValorNaQuarentena()
+    {
+        var id = Guid.NewGuid();
+        var dado = SerializadorDeValor.Serializar(Microsoft.Win32.RegistryValueKind.String, "C:\\Teste\\app.exe")!.Value;
+        Manifesto().Gravar(new ItemQuarentena
+        {
+            Id = id, Programa = "X", Regra = "F5", Tipo = TipoItem.ValorRegistro, Estado = EstadoItem.EmQuarentena, DataUtc = DateTime.UtcNow,
+            Raiz = RaizRegistro.CurrentUser, Visao = VisaoRegistro.Visao64, CaminhoChave = ChaveRun,
+            NomeValor = $"KillPilotTeste-{Guid.NewGuid():N}", TipoValor = dado.Tipo, DadoValor = dado.Dado,
+        });
+        return id;
+    }
+
+    [Fact]
+    public void Simulacao_de_restaurar_chave_nao_chama_o_executor()
+    {
+        var (id, caminho, arquivoReg) = ItemDeChaveNaQuarentena();
+        var executor = new ExecutorFalso();
+
+        var r = Criar(executor, simulacao: true).Restaurar(id);
+
+        Assert.Equal(ResultadoTipo.Simulado, r.Tipo);
+        Assert.Empty(executor.Chamadas);
+        Assert.Equal(EstadoItem.EmQuarentena, Manifesto().Obter(id)!.Estado);
+        Assert.True(File.Exists(arquivoReg));
+        Assert.Null(Registry.CurrentUser.OpenSubKey(caminho));
+    }
+
+    [Fact]
+    public void Simulacao_de_restaurar_valor_nao_chama_o_executor()
+    {
+        var id = ItemDeValorNaQuarentena();
+        var executor = new ExecutorFalso();
+
+        var r = Criar(executor, simulacao: true).Restaurar(id);
+
+        Assert.Equal(ResultadoTipo.Simulado, r.Tipo);
+        Assert.Empty(executor.Chamadas);
+        Assert.Equal(EstadoItem.EmQuarentena, Manifesto().Obter(id)!.Estado);
+        using var run = Registry.CurrentUser.OpenSubKey(ChaveRun);
+        Assert.DoesNotContain(Manifesto().Obter(id)!.NomeValor!, run!.GetValueNames());
+    }
+
+    [Fact]
+    public void Simulacao_de_apagar_definitivamente_chave_nao_chama_o_executor()
+    {
+        var (id, _, arquivoReg) = ItemDeChaveNaQuarentena();
+        var executor = new ExecutorFalso();
+
+        var r = Criar(executor, simulacao: true).ApagarDefinitivamente(id);
+
+        Assert.Equal(ResultadoTipo.Simulado, r.Tipo);
+        Assert.Empty(executor.Chamadas);
+        Assert.True(File.Exists(arquivoReg)); // o backup .reg continua lá
+        Assert.Equal(EstadoItem.EmQuarentena, Manifesto().Obter(id)!.Estado);
+    }
+
+    [Fact]
+    public void Simulacao_de_apagar_definitivamente_valor_nao_chama_o_executor()
+    {
+        var id = ItemDeValorNaQuarentena();
+        var executor = new ExecutorFalso();
+
+        var r = Criar(executor, simulacao: true).ApagarDefinitivamente(id);
+
+        Assert.Equal(ResultadoTipo.Simulado, r.Tipo);
+        Assert.Empty(executor.Chamadas);
+        Assert.Equal(EstadoItem.EmQuarentena, Manifesto().Obter(id)!.Estado);
+    }
+
     [Fact]
     public void Simulacao_de_apagar_definitivamente_nao_chama_o_executor()
     {
