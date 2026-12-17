@@ -249,7 +249,7 @@ public class VarreduraResiduosTests
     }
 
     [Fact]
-    public void F10_arquivos_de_usuario_viram_verificar_mas_nao_no_F1()
+    public void F10_arquivos_de_usuario_viram_verificar_inclusive_no_F1()
     {
         var arquivos = new ArquivosFalsos()
             .Pasta($@"{PF}\7-Zip").Conteudo($@"{PF}\7-Zip", "relatorio.docx")
@@ -258,7 +258,7 @@ public class VarreduraResiduosTests
 
         var r = Varrer(Programa(), arquivos);
 
-        Assert.Equal(SeloResiduo.Seguro, Achar(r, $@"{PF}\7-Zip")!.Selo);
+        Assert.Equal(SeloResiduo.Verificar, Achar(r, $@"{PF}\7-Zip")!.Selo); // revisão: F10 vale também para o F1
         Assert.Equal(SeloResiduo.Verificar, Achar(r, @"C:\ProgramData\7-Zip")!.Selo);
         Assert.Equal(SeloResiduo.Verificar, Achar(r, $@"{AppData}\7-Zip")!.Selo);
         Assert.Contains("F10", Achar(r, @"C:\ProgramData\7-Zip")!.Regra);

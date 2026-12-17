@@ -25,7 +25,7 @@ internal sealed class ExecutorFalso : IExecutorDestrutivo
 
     public void CriarPasta(string caminho) => Chamou($"CriarPasta({caminho})");
 
-    public void ProtegerPastaDaQuarentena(string caminho) => Chamou($"ProtegerPastaDaQuarentena({caminho})");
+    public void CriarPastaDaQuarentena(string caminho, bool protegida) => Chamou($"CriarPastaDaQuarentena({caminho})");
 
     public void MoverPasta(string origem, string destino) => Chamou($"MoverPasta({origem} -> {destino})");
 

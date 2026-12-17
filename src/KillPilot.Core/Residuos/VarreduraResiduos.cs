@@ -45,15 +45,23 @@ public sealed class VarreduraResiduos
         var outros = todos
             .Where(p => !(p.NomeChave == alvo.NomeChave && p.Origem == alvo.Origem))
             .ToArray();
+        id.RestringirPastaDoPrograma(PastaConfiavel(id, outros));
 
         var pastas = VarrerPastas(id, alvo, outros, cancelamento);
         var registro = VarrerRegistro(id, outros, cancelamento);
 
-        return [.. pastas.Concat(registro)
+        var candidatos = pastas.Concat(registro).ToList();
+        return [.. candidatos
+            .Where(a => !candidatos.Any(b => Contido(a, b)))
             .OrderBy(r => r.Tipo == TipoResiduo.Pasta ? 0 : 1)
             .ThenBy(r => r.Selo)
             .ThenBy(r => r.Caminho, StringComparer.OrdinalIgnoreCase)];
     }
+
+    /// <summary>True se <paramref name="a"/> está dentro de <paramref name="b"/> (mover b já leva a junto; só quando b está marcado por padrão, senão o usuário perderia a escolha de a), em qualquer ordem de descoberta.</summary>
+    private static bool Contido(Residuo a, Residuo b) =>
+        !ReferenceEquals(a, b) && b.Selo == SeloResiduo.Seguro && a.Tipo == b.Tipo && a.Tipo != TipoResiduo.ValorRegistro
+        && a.Caminho.StartsWith(b.Caminho.TrimEnd('\\') + @"\", StringComparison.OrdinalIgnoreCase);
 
     // ================================================================ arquivos e pastas
 
@@ -62,7 +70,11 @@ public sealed class VarreduraResiduos
         var instaladosDeOutros = outros
             .Select(p => p.LocalInstalacao?.Trim().Trim('"'))
             .Where(l => !string.IsNullOrWhiteSpace(l) && Path.IsPathRooted(l))
-            .Select(l => l!.TrimEnd('\\'))
+            .Select(l => Path.TrimEndingDirectorySeparator(l!))
+            .Concat(outros
+                .Select(o => new IdentidadePrograma(o, _ambiente, _arquivos).PastaDoPrograma)
+                .Where(p => !string.IsNullOrWhiteSpace(p))
+                .Select(p => Path.TrimEndingDirectorySeparator(p!)))
             .ToArray();
 
         var aceitos = new List<Residuo>();
@@ -94,7 +106,14 @@ public sealed class VarreduraResiduos
         // F1
         if (id.InstallLocation is { } instalacao && PodeEntrar(instalacao))
         {
-            Adicionar(instalacao, SeloResiduo.Seguro, "F1", "Pasta de instalação do programa");
+            if (F1EmLocalConhecido(instalacao))
+            {
+                Adicionar(instalacao, SeloResiduo.Seguro, "F1", "Pasta de instalação do programa");
+            }
+            else
+            {
+                Adicionar(instalacao, SeloResiduo.Verificar, "F1", "Pasta de instalação do programa, mas fora das pastas de programas conhecidas (ou funda demais)");
+            }
         }
 
         foreach (var (raiz, tipo) in RaizesDeBusca())
@@ -175,24 +194,58 @@ public sealed class VarreduraResiduos
         };
     }
 
-    /// <summary>Calcula o tamanho e aplica F9 e F10 (nunca ao F1).</summary>
+    /// <summary>
+    /// F1 só vale como Seguro se a pasta está até 2 níveis abaixo de uma pasta de programas/dados conhecida
+    /// (Program Files, ProgramData, AppData...). InstallLocation é texto livre do registro: "D:\Games" ou uma
+    /// pasta de projetos não pode virar "Seguro" já marcado.
+    /// </summary>
+    private bool F1EmLocalConhecido(string instalacao)
+    {
+        foreach (var (raiz, tipo) in RaizesDeBusca())
+        {
+            if (tipo != TipoDeRaiz.MenuIniciar && Comandos.EstaDentro(instalacao, raiz))
+            {
+                var relativo = Path.GetFullPath(instalacao)[(Path.TrimEndingDirectorySeparator(Path.GetFullPath(raiz)).Length + 1)..];
+                if (relativo.Split('\\').Length <= 2)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Calcula o tamanho e aplica F10 (inclusive ao F1) e F9 (nunca ao F1).</summary>
     private Residuo AplicarSalvaguardas(Residuo r, CancellationToken ct)
     {
         var tamanho = _arquivos.TamanhoDaPasta(r.Caminho, ct);
         var resultado = r with { TamanhoBytes = tamanho };
-        if (r.Regra == "F1")
-        {
-            return resultado;
-        }
-
-        if (ArquivosDeUsuario.Contem(_arquivos.Entradas(r.Caminho, ArquivosDeUsuario.Profundidade, ArquivosDeUsuario.MaximoDeEntradas)))
+        var entradas = _arquivos.Entradas(r.Caminho, ArquivosDeUsuario.Profundidade, ArquivosDeUsuario.MaximoDeEntradas).ToList();
+        if (ArquivosDeUsuario.Contem(entradas))
         {
             return resultado with
             {
                 Selo = SeloResiduo.Verificar,
                 Regra = $"{r.Regra}+F10",
-                Motivo = $"{r.Motivo}. Contém arquivos do usuário (documentos, vídeos ou saves)",
+                Motivo = $"{r.Motivo}. Contém arquivos do usuário (documentos, vídeos, saves, bancos de dados ou e-mail)",
             };
+        }
+
+        // Falha FECHADA: se não deu para olhar tudo, não se pode dizer que não há arquivos do usuário.
+        if (entradas.Count >= ArquivosDeUsuario.MaximoDeEntradas || tamanho is null)
+        {
+            return resultado with
+            {
+                Selo = SeloResiduo.Verificar,
+                Regra = $"{r.Regra}+F10",
+                Motivo = $"{r.Motivo}. Análise incompleta (pasta muito grande ou ilegível)",
+            };
+        }
+
+        if (r.Regra == "F1")
+        {
+            return resultado;
         }
 
         if (tamanho > LimiteGrandeBytes && r.Selo != SeloResiduo.Verificar)
@@ -275,6 +328,31 @@ public sealed class VarreduraResiduos
                 Itens.Add(new Residuo(TipoResiduo.ValorRegistro, texto, selo, "R8", motivo, Chave: chave, NomeValor: nomeValor));
             }
         }
+    }
+
+    /// <summary>
+    /// A "pasta do programa" só serve de referência (R2, R7, R8) se não for protegida, não for uma raiz de busca
+    /// e não abrigar nem estiver dentro da pasta de outro programa. Senão R2/R8 marcariam coisas de outros programas.
+    /// </summary>
+    private string? PastaConfiavel(IdentidadePrograma id, ProgramaInstalado[] outros)
+    {
+        var pasta = id.PastaDoPrograma;
+        if (pasta is null || _protecao.EhCaminhoProtegido(pasta) || RaizesDeBusca().Any(r => Igual(r.Caminho, pasta)))
+        {
+            return null;
+        }
+
+        foreach (var outro in outros)
+        {
+            var idOutro = new IdentidadePrograma(outro, _ambiente, _arquivos);
+            var dele = idOutro.PastaDoPrograma ?? idOutro.InstallLocation;
+            if (dele is not null && (Igual(dele, pasta) || Comandos.EstaDentro(dele, pasta) || Comandos.EstaDentro(pasta, dele)))
+            {
+                return null;
+            }
+        }
+
+        return pasta;
     }
 
     private List<Residuo> VarrerRegistro(IdentidadePrograma id, ProgramaInstalado[] outros, CancellationToken ct)

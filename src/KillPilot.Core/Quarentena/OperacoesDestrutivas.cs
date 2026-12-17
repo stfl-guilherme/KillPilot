@@ -98,7 +98,7 @@ public sealed partial class OperacoesDestrutivas(
         string completo;
         try
         {
-            completo = Path.GetFullPath(caminho).TrimEnd('\\');
+            completo = Path.TrimEndingDirectorySeparator(Path.GetFullPath(caminho));
         }
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
         {
@@ -113,6 +113,11 @@ public sealed partial class OperacoesDestrutivas(
         if (!Directory.Exists(completo))
         {
             return Registrar(ResultadoTipo.NaoEncontrado, $"Pasta não encontrada: {completo}");
+        }
+
+        if (TemAncestralLink(completo))
+        {
+            return Registrar(ResultadoTipo.Falhou, $"Uma pasta acima é um link ou junção, não será movida: {completo}");
         }
 
         var info = new DirectoryInfo(completo);
@@ -166,7 +171,7 @@ public sealed partial class OperacoesDestrutivas(
             item.Estado = EstadoItem.EmQuarentena;
             manifesto.Gravar(item);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException)
+        catch (Exception ex) when (ErroDeDisco(ex))
         {
             DesfazerMovimento(completo, destino, pastaDoItem);
             manifesto.Esquecer(id);
@@ -202,6 +207,7 @@ public sealed partial class OperacoesDestrutivas(
 
         var id = Guid.NewGuid();
         var arquivoReg = Path.Combine(opcoes.PastaDosBackupsReg, id.ToString("N") + ".reg");
+        var apagando = false;
         var item = new ItemQuarentena
         {
             Id = id,
@@ -226,7 +232,13 @@ public sealed partial class OperacoesDestrutivas(
                 return Registrar(ResultadoTipo.Falhou, $"Não foi possível exportar {logico} (reg.exe: {exportacao.Saida.Trim()})");
             }
 
+            if (!RegSoContem(arquivoReg, chave.Raiz, chave.Caminho))
+            {
+                return Registrar(ResultadoTipo.Falhou, $"O backup exportado de {logico} está incompleto; a chave não será apagada.");
+            }
+
             manifesto.Gravar(item);
+            apagando = true;
             executor.ApagarArvoreDeChave(chave.Raiz, chave.Visao, chave.Caminho);
             item.Estado = EstadoItem.EmQuarentena;
             manifesto.Gravar(item);
@@ -234,8 +246,12 @@ public sealed partial class OperacoesDestrutivas(
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException or InvalidOperationException or System.ComponentModel.Win32Exception)
         {
             // Pode ter apagado só uma parte da árvore: recoloca tudo a partir do backup antes de desistir.
-            TentarReimportar(chave, arquivoReg);
-            manifesto.Esquecer(id);
+            if (apagando)
+            {
+                TentarReimportar(chave, arquivoReg);
+            }
+
+            MelhorEsforco(() => manifesto.Esquecer(id));
             return Registrar(ResultadoTipo.Falhou, $"Não foi possível apagar {logico}: {ex.Message}");
         }
 
@@ -288,17 +304,24 @@ public sealed partial class OperacoesDestrutivas(
             DadoValor = serial.Value.Dado,
         };
 
+        var apagou = false;
         try
         {
             manifesto.Gravar(item);
             executor.ApagarValor(chave.Raiz, chave.Visao, chave.Caminho, nomeValor);
+            apagou = true;
             item.Estado = EstadoItem.EmQuarentena;
             manifesto.Gravar(item);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException)
+        catch (Exception ex) when (ErroDeDisco(ex))
         {
-            manifesto.Esquecer(item.Id);
-            return Registrar(ResultadoTipo.Falhou, $"Não foi possível apagar o valor {logico} [{nomeValor}]: {ex.Message}");
+            if (!apagou)
+            {
+                MelhorEsforco(() => manifesto.Esquecer(item.Id));
+            }
+
+            // Se o valor JÁ foi apagado, o item fica no manifesto (EmAndamento, com o dado) para a reconciliação não perdê-lo.
+            return Registrar(ResultadoTipo.Falhou, $"Não foi possível concluir o apagamento do valor {logico} [{nomeValor}]: {ex.Message}");
         }
 
         return Registrar(ResultadoTipo.Ok, $"Valor guardado no manifesto e apagado: {logico} [{nomeValor}]", item);
@@ -348,8 +371,8 @@ public sealed partial class OperacoesDestrutivas(
         // A letra pode ter mudado: reconstrói o destino na raiz ATUAL do volume.
         var original = Path.GetFullPath(item.CaminhoOriginal);
         var semRaiz = original[(Path.GetPathRoot(original)?.Length ?? 0)..];
-        var destino = Path.GetFullPath(Path.Combine(raiz, semRaiz)).TrimEnd('\\');
-        var pastaQuarentena = Path.GetFullPath(opcoes.PastaDaQuarentenaNoVolume(raiz)).TrimEnd('\\');
+        var destino = Path.TrimEndingDirectorySeparator(Path.GetFullPath(Path.Combine(raiz, semRaiz)));
+        var pastaQuarentena = Path.TrimEndingDirectorySeparator(Path.GetFullPath(opcoes.PastaDaQuarentenaNoVolume(raiz)));
         var origem = Path.GetFullPath(Path.Combine(raiz, item.CaminhoNaQuarentena));
 
         // Um manifesto adulterado não pode apontar para fora da quarentena nem para um destino protegido.
@@ -382,11 +405,11 @@ public sealed partial class OperacoesDestrutivas(
         {
             executor.CriarPasta(Path.GetDirectoryName(destino)!);
             executor.MoverPasta(origem, destino);
-            executor.ApagarPastaSeVazia(Path.GetDirectoryName(origem));
             item.Estado = EstadoItem.Restaurado;
-            manifesto.Gravar(item);
+            MelhorEsforco(() => manifesto.Gravar(item)); // se falhar, a reconciliação percebe que a pasta já voltou
+            MelhorEsforco(() => executor.ApagarPastaSeVazia(Path.GetDirectoryName(origem)));
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException)
+        catch (Exception ex) when (ErroDeDisco(ex))
         {
             return Registrar(ResultadoTipo.Falhou, $"Não foi possível restaurar {destino}: {ex.Message}", item);
         }
@@ -407,6 +430,13 @@ public sealed partial class OperacoesDestrutivas(
             return Registrar(ResultadoTipo.Bloqueado, $"A chave a restaurar é protegida: {chave.Exibicao}", item);
         }
 
+        var pastaDosBackups = Path.TrimEndingDirectorySeparator(Path.GetFullPath(opcoes.PastaDosBackupsReg));
+        if (!Path.GetFullPath(item.ArquivoReg).StartsWith(pastaDosBackups + @"\", StringComparison.OrdinalIgnoreCase)
+            || !string.Equals(Path.GetExtension(item.ArquivoReg), ".reg", StringComparison.OrdinalIgnoreCase))
+        {
+            return Registrar(ResultadoTipo.Bloqueado, $"O backup .reg está fora da pasta de backups: {item.ArquivoReg}", item);
+        }
+
         if (!File.Exists(item.ArquivoReg))
         {
             return Registrar(ResultadoTipo.NaoEncontrado, $"Backup .reg não encontrado: {item.ArquivoReg}", item);
@@ -419,6 +449,11 @@ public sealed partial class OperacoesDestrutivas(
             {
                 return Registrar(ResultadoTipo.Conflito, $"A chave já existe: {chave.Exibicao}; nada foi sobrescrito.", item);
             }
+        }
+
+        if (!RegSoContem(item.ArquivoReg, raiz, item.CaminhoChave))
+        {
+            return Registrar(ResultadoTipo.Bloqueado, $"O backup .reg tem chaves além de {chave.Exibicao}; não será importado.", item);
         }
 
         if (Simulacao)
@@ -512,7 +547,7 @@ public sealed partial class OperacoesDestrutivas(
                     }
 
                     var pastaDoItem = Path.GetDirectoryName(Path.GetFullPath(Path.Combine(raiz, item.CaminhoNaQuarentena)))!;
-                    var pastaQuarentena = Path.GetFullPath(opcoes.PastaDaQuarentenaNoVolume(raiz)).TrimEnd('\\');
+                    var pastaQuarentena = Path.TrimEndingDirectorySeparator(Path.GetFullPath(opcoes.PastaDaQuarentenaNoVolume(raiz)));
                     if (!pastaDoItem.StartsWith(pastaQuarentena + @"\", StringComparison.OrdinalIgnoreCase))
                     {
                         return Registrar(ResultadoTipo.Bloqueado, $"Caminho fora da pasta da quarentena: {pastaDoItem}", item);
@@ -538,7 +573,7 @@ public sealed partial class OperacoesDestrutivas(
             item.Estado = EstadoItem.ApagadoDefinitivamente;
             manifesto.Gravar(item);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException)
+        catch (Exception ex) when (ErroDeDisco(ex))
         {
             return Registrar(ResultadoTipo.Falhou, $"Não foi possível apagar definitivamente: {ex.Message}", item);
         }
@@ -592,20 +627,216 @@ public sealed partial class OperacoesDestrutivas(
         }
     }
 
-    /// <summary>Cria a pasta da quarentena: oculta, de sistema, só Administradores e SYSTEM.</summary>
+    /// <summary>
+    /// Cria a pasta da quarentena JÁ protegida (oculta, de sistema, só Administradores e SYSTEM). Se ela já
+    /// existe, recusa quando é link/junção ou quando o dono não é Administradores/SYSTEM (alguém a criou antes).
+    /// </summary>
     private void PrepararPastaDaQuarentena(string pasta)
     {
-        if (Directory.Exists(pasta))
+        if (!Directory.Exists(pasta))
         {
+            executor.CriarPastaDaQuarentena(pasta, opcoes.ProtegerPastaDaQuarentena);
             return;
         }
 
-        executor.CriarPasta(pasta);
-        if (opcoes.ProtegerPastaDaQuarentena)
+        var info = new DirectoryInfo(pasta);
+        if (info.Attributes.HasFlag(FileAttributes.ReparsePoint))
         {
-            executor.ProtegerPastaDaQuarentena(pasta);
+            throw new IOException("A pasta da quarentena é um link ou junção.");
+        }
+
+        if (opcoes.ProtegerPastaDaQuarentena && !DonoEhConfiavel(info))
+        {
+            throw new IOException("A pasta da quarentena existe, mas o dono dela não é Administradores/SYSTEM.");
         }
     }
+
+    private static bool DonoEhConfiavel(DirectoryInfo pasta)
+    {
+        var dono = pasta.GetAccessControl().GetOwner(typeof(System.Security.Principal.SecurityIdentifier)) as System.Security.Principal.SecurityIdentifier;
+        return dono is not null
+            && (dono.IsWellKnown(System.Security.Principal.WellKnownSidType.BuiltinAdministratorsSid)
+                || dono.IsWellKnown(System.Security.Principal.WellKnownSidType.LocalSystemSid));
+    }
+
+    private static bool ErroDeDisco(Exception ex) =>
+        ex is IOException or UnauthorizedAccessException or SecurityException or InvalidDataException or System.Text.Json.JsonException;
+
+    /// <summary>Limpezas e anotações que não podem invalidar um sucesso já alcançado.</summary>
+    private void MelhorEsforco(Action acao)
+    {
+        try
+        {
+            acao();
+        }
+        catch (Exception ex) when (ErroDeDisco(ex))
+        {
+            log.Aviso($"Passo secundário não concluído (será reconciliado): {ex.Message}");
+        }
+    }
+
+    /// <summary>True se algum diretório ACIMA do caminho é link ou junção (o Move mexeria em outro lugar).</summary>
+    private static bool TemAncestralLink(string caminho)
+    {
+        var pai = Path.GetDirectoryName(caminho);
+        while (pai is not null && Path.GetDirectoryName(pai) is not null)
+        {
+            if (Directory.Exists(pai) && new DirectoryInfo(pai).Attributes.HasFlag(FileAttributes.ReparsePoint))
+            {
+                return true;
+            }
+
+            pai = Path.GetDirectoryName(pai);
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Confere que um .reg só mexe na chave esperada: todo cabeçalho [HKEY_...] tem de ser a própria chave ou
+    /// uma filha, e não pode haver linha de exclusão ([-HKEY_...]). "WOW6432Node" é ignorado na comparação
+    /// (o reg.exe pode ou não escrevê-lo conforme a visão).
+    /// </summary>
+    private static bool RegSoContem(string arquivo, RaizRegistro raiz, string caminho)
+    {
+        try
+        {
+            var prefixo = (raiz == RaizRegistro.LocalMachine ? @"HKEY_LOCAL_MACHINE\" : @"HKEY_CURRENT_USER\")
+                + caminho.Replace(@"WOW6432Node\", string.Empty, StringComparison.OrdinalIgnoreCase);
+            var achouAChave = false;
+            foreach (var linha in File.ReadLines(arquivo))
+            {
+                var l = linha.Trim();
+                if (l.StartsWith("[-", StringComparison.Ordinal))
+                {
+                    return false;
+                }
+
+                if (l.StartsWith("[HKEY_", StringComparison.OrdinalIgnoreCase) && l.EndsWith(']'))
+                {
+                    var cabecalho = l[1..^1].Replace(@"WOW6432Node\", string.Empty, StringComparison.OrdinalIgnoreCase);
+                    if (!(cabecalho.Equals(prefixo, StringComparison.OrdinalIgnoreCase)
+                        || cabecalho.StartsWith(prefixo + @"\", StringComparison.OrdinalIgnoreCase)))
+                    {
+                        return false;
+                    }
+
+                    achouAChave = true;
+                }
+            }
+
+            return achouAChave;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Ao iniciar o app: acerta itens que ficaram a meio caminho (o app caiu, o manifesto não foi gravado).
+    /// Só mexe no MANIFESTO (nunca em arquivos do usuário). Não faz nada em modo simulação. Devolve quantos itens acertou.
+    /// </summary>
+    public int ReconciliarPendentes()
+    {
+        if (Simulacao)
+        {
+            return 0;
+        }
+
+        var acertados = 0;
+        foreach (var item in manifesto.Itens().ToList())
+        {
+            try
+            {
+                if (Reconciliar(item))
+                {
+                    acertados++;
+                }
+            }
+            catch (Exception ex) when (ErroDeDisco(ex))
+            {
+                log.Aviso($"Não foi possível reconciliar o item {item.Id:N}: {ex.Message}");
+            }
+        }
+
+        return acertados;
+    }
+
+    private bool Reconciliar(ItemQuarentena item)
+    {
+        switch (item.Tipo)
+        {
+            case TipoItem.Pasta when item.VolumeId is not null && item.CaminhoNaQuarentena is not null && item.CaminhoOriginal is not null:
+                var raiz = Volumes.RaizDoVolume(item.VolumeId);
+                if (raiz is null)
+                {
+                    return false; // disco ausente: nada a concluir agora
+                }
+
+                var naQuarentena = Directory.Exists(Path.Combine(raiz, item.CaminhoNaQuarentena));
+                var noOriginal = Directory.Exists(item.CaminhoOriginal);
+                if (item.Estado == EstadoItem.EmAndamento)
+                {
+                    if (naQuarentena && !noOriginal)
+                    {
+                        return Mudar(item, EstadoItem.EmQuarentena, "o movimento tinha terminado");
+                    }
+
+                    if (!naQuarentena && noOriginal)
+                    {
+                        manifesto.Esquecer(item.Id);
+                        log.Info($"Reconciliação: o movimento de {item.CaminhoOriginal} nunca aconteceu; item descartado.");
+                        return true;
+                    }
+                }
+                else if (item.Estado == EstadoItem.EmQuarentena && !naQuarentena && noOriginal)
+                {
+                    return Mudar(item, EstadoItem.Restaurado, "a pasta já tinha voltado");
+                }
+
+                return false;
+
+            case TipoItem.ChaveRegistro when item.Estado == EstadoItem.EmAndamento && item.Raiz is { } r && item.Visao is { } v && item.CaminhoChave is not null:
+                using (var baseKey = AbrirBase(r, v))
+                using (var existente = baseKey.OpenSubKey(item.CaminhoChave, writable: false))
+                {
+                    if (existente is not null)
+                    {
+                        manifesto.Esquecer(item.Id);
+                        log.Info($"Reconciliação: a chave {item.Descricao} nunca foi apagada; item descartado.");
+                        return true;
+                    }
+                }
+
+                return item.ArquivoReg is not null && File.Exists(item.ArquivoReg) && Mudar(item, EstadoItem.EmQuarentena, "a chave já tinha sido apagada");
+
+            case TipoItem.ValorRegistro when item.Estado == EstadoItem.EmAndamento && item.Raiz is { } r2 && item.Visao is { } v2 && item.CaminhoChave is not null && item.NomeValor is not null:
+                using (var baseKey = AbrirBase(r2, v2))
+                using (var chaveAberta = baseKey.OpenSubKey(item.CaminhoChave, writable: false))
+                {
+                    if (chaveAberta?.GetValueNames().Contains(item.NomeValor, StringComparer.OrdinalIgnoreCase) == true)
+                    {
+                        manifesto.Esquecer(item.Id);
+                        log.Info($"Reconciliação: o valor {item.Descricao} nunca foi apagado; item descartado.");
+                        return true;
+                    }
+                }
+
+                return Mudar(item, EstadoItem.EmQuarentena, "o valor já tinha sido apagado");
+        }
+
+        return false;
+    }
+
+    private bool Mudar(ItemQuarentena item, EstadoItem novo, string motivo)
+    {
+        item.Estado = novo;
+        manifesto.Gravar(item);
+        log.Info($"Reconciliação: {item.Descricao} agora está {novo} ({motivo}).");
+        return true;
+    }
+
 
     /// <summary>Depois de uma falha: se a pasta já foi movida, devolve; limpa a pasta vazia do item.</summary>
     private void DesfazerMovimento(string original, string destino, string pastaDoItem)

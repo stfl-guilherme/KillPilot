@@ -18,7 +18,11 @@ public enum Casamento
 /// <summary>O que se sabe de um programa e como comparar nomes de pastas e chaves com ele.</summary>
 public sealed class IdentidadePrograma
 {
-    private static readonly string[] ExecutaveisSemSentido = ["uninstall", "unins", "setup", "update", "updater", "installer", "msiexec", "install"];
+    private static readonly string[] ExecutaveisSemSentido =
+    [
+        "uninstall", "unins", "setup", "update", "updater", "installer", "msiexec", "install",
+        "launcher", "client", "service", "helper", "node", "python", "java", "electron", "server", "crashpad", "bootstrap", "runtime",
+    ];
 
     private readonly string[] _tokens;
     private readonly string? _nomeCompacto;
@@ -46,10 +50,11 @@ public sealed class IdentidadePrograma
         _tokensSignificativos = [.. _tokens.Where(t => t.Length >= 3 && !NomesGenericos.EhGenerico(t)).Distinct()];
 
         var limpo = programa.LocalInstalacao?.Trim().Trim('"');
-        InstallLocation = !string.IsNullOrWhiteSpace(limpo) && Path.IsPathRooted(limpo) && arquivos.PastaExiste(limpo)
-            ? limpo.TrimEnd('\\')
+        // Raiz de disco ("C:\") nunca é InstallLocation: seria o disco inteiro.
+        InstallLocation = !string.IsNullOrWhiteSpace(limpo) && Path.IsPathRooted(limpo) && !EhRaizDeDisco(limpo) && arquivos.PastaExiste(limpo)
+            ? Path.TrimEndingDirectorySeparator(limpo)
             : null;
-        PastaDoPrograma = InstallLocation ?? DerivarPasta(exe, ambiente, arquivos);
+        PastaDoPrograma = InstallLocation ?? DerivarPasta(exe, ambiente, arquivos, EditorCompacto);
     }
 
     public ProgramaInstalado Programa { get; }
@@ -60,7 +65,13 @@ public sealed class IdentidadePrograma
     public string? InstallLocation { get; }
 
     /// <summary>Pasta do programa, só como referência ("o executável está dentro dela").</summary>
-    public string? PastaDoPrograma { get; }
+    public string? PastaDoPrograma { get; private set; }
+
+    /// <summary>Quem monta a varredura troca a pasta por uma versão já filtrada (proteção, raízes, outros programas).</summary>
+    internal void RestringirPastaDoPrograma(string? pasta) => PastaDoPrograma = pasta;
+
+    private static bool EhRaizDeDisco(string caminho) =>
+        string.Equals(Path.GetPathRoot(caminho)?.TrimEnd('\\'), caminho.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
 
     /// <summary>A pasta/chave é do próprio editor (mesmo que o nome do editor seja genérico).</summary>
     public bool EhEditor(string nome) =>
@@ -127,7 +138,7 @@ public sealed class IdentidadePrograma
     }
 
     /// <summary>Primeira pasta abaixo de Program Files/ProgramData/AppData que contém o executável.</summary>
-    private static string? DerivarPasta(string? exe, AmbienteDoSistema ambiente, ISistemaDeArquivos arquivos)
+    private static string? DerivarPasta(string? exe, AmbienteDoSistema ambiente, ISistemaDeArquivos arquivos, string editorCompacto)
     {
         if (exe is null || !Path.IsPathRooted(exe))
         {
@@ -146,10 +157,24 @@ public sealed class IdentidadePrograma
                 continue;
             }
 
-            var relativo = Path.GetFullPath(exe)[(Path.GetFullPath(raiz).TrimEnd('\\').Length + 1)..];
-            var primeiro = relativo.Split('\\')[0];
-            var pasta = Path.Combine(raiz, primeiro);
-            return !relativo.Contains('\\') || !arquivos.PastaExiste(pasta) ? null : pasta;
+            var relativo = Path.GetFullPath(exe)[(Path.TrimEndingDirectorySeparator(Path.GetFullPath(raiz)).Length + 1)..];
+            var partes = relativo.Split('\\');
+            var pasta = Path.Combine(raiz, partes[0]);
+
+            // Em "Editor\Programa", a primeira pasta é a do EDITOR (ou um nome genérico): desce mais um nível.
+            var compacto = Normalizador.Compacto(Normalizador.TokensDoNome(partes[0]));
+            var ehContenedor = (editorCompacto.Length > 0 && compacto == editorCompacto) || NomesGenericos.EhGenerico(compacto);
+            if (ehContenedor)
+            {
+                if (partes.Length < 3)
+                {
+                    return null;
+                }
+
+                pasta = Path.Combine(pasta, partes[1]);
+            }
+
+            return partes.Length < 2 || !arquivos.PastaExiste(pasta) ? null : pasta;
         }
 
         return null;

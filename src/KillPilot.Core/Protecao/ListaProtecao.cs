@@ -34,6 +34,7 @@ public sealed class ListaProtecao
         "Windows Media Player", "Windows NT", "Windows Photo Viewer", "Windows Portable Devices",
         "Windows Security", "WindowsPowerShell", "Common Files", "Internet Explorer", "ModifiableWindowsApps",
         "Microsoft Update Health Tools", "dotnet", "PowerShell", "MSBuild", "Reference Assemblies", "Microsoft",
+        "Windows Kits", "NVIDIA Corporation", "Intel", "AMD",
     ];
 
     /// <summary>Na raiz de cada disco.</summary>
@@ -101,17 +102,30 @@ public sealed class ListaProtecao
         exatos.AddRange(PastasNaRaizDoDisco.Select(n => Path.Combine(raizDoDisco, n)));
         _exatos = exatos.Select(Normalizar).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         _raizDoDisco = Normalizar(raizDoDisco);
+        _raizDeUsuarios = Normalizar(ambiente.RaizDeUsuarios);
     }
 
     private readonly string _raizDoDisco;
+    private readonly string _raizDeUsuarios;
+
+    /// <summary>Pastas do sistema que, em QUALQUER disco, nunca podem ser tocadas (D:\Windows, D:\$Recycle.Bin...).</summary>
+    private static readonly string[] ArvoresEmQualquerDisco =
+        ["Windows", "$Recycle.Bin", "System Volume Information", "Recovery", "Boot", "EFI", "Config.Msi", "$WinREAgent"];
 
     /// <summary>
     /// Verdadeiro se o caminho (arquivo ou pasta) NÃO pode ser apagado nem movido.
-    /// Caminhos vazios ou relativos são tratados como protegidos (na dúvida, protege).
+    /// Caminhos vazios, relativos, de rede ou de dispositivo ("\\?\", "\\.\", "\\servidor\") são tratados como
+    /// protegidos (na dúvida, protege). Nomes curtos 8.3 (PROGRA~1) são expandidos e o caminho expandido também é conferido.
     /// </summary>
     public bool EhCaminhoProtegido(string? caminho)
     {
         if (string.IsNullOrWhiteSpace(caminho) || !Path.IsPathRooted(caminho))
+        {
+            return true;
+        }
+
+        // "C:" e "C:pasta" são relativos ao diretório corrente DAQUELA unidade: nunca aceitar.
+        if (caminho.Length >= 2 && caminho[1] == ':' && (caminho.Length == 2 || caminho[2] is not ('\\' or '/')))
         {
             return true;
         }
@@ -126,15 +140,55 @@ public sealed class ListaProtecao
             return true;
         }
 
-        // Raiz de qualquer disco, e caminhos de rede/dispositivo ("\\?\", "\\servidor\...").
+        // Rede e dispositivo: nunca. (Também fecha "\\?\C:\Windows\System32", que o texto não reconheceria.)
+        if (p.StartsWith(@"\\", Comparacao))
+        {
+            return true;
+        }
+
+        if (ChecarProtegido(p))
+        {
+            return true;
+        }
+
+        var longo = ExpandirNomesCurtos(p);
+        return longo is not null && !string.Equals(longo, p, Comparacao) && ChecarProtegido(longo);
+    }
+
+    private bool ChecarProtegido(string p)
+    {
+        // Raiz de qualquer disco.
         if (Path.GetPathRoot(p) is { } raiz && string.Equals(Normalizar(raiz), p, Comparacao))
         {
             return true;
         }
 
-        if (p.StartsWith(@"\\", Comparacao) && !p.StartsWith(@"\\?\", Comparacao))
+        // Pastas de sistema na raiz de QUALQUER disco; e, no disco do Windows, o que já estava listado.
+        var semRaiz = p[(Path.GetPathRoot(p)?.Length ?? 0)..];
+        var primeiro = semRaiz.Split('\\', 2)[0];
+        if (ArvoresEmQualquerDisco.Contains(primeiro, StringComparer.OrdinalIgnoreCase))
         {
             return true;
+        }
+
+        // Perfis de TODOS os usuários (não só o atual): a pasta do perfil, AppData e as pastas conhecidas.
+        if (EstritamenteDentro(p, _raizDeUsuarios))
+        {
+            var dentroDeUsuarios = p[(_raizDeUsuarios.Length + 1)..].Split('\\');
+            if (dentroDeUsuarios.Length == 1)
+            {
+                return true; // C:\Users\<qualquer>
+            }
+
+            var segundo = dentroDeUsuarios[1];
+            if (PastasConhecidasDoPerfil.Contains(segundo, StringComparer.OrdinalIgnoreCase)
+                || segundo.StartsWith("OneDrive", Comparacao)
+                || (dentroDeUsuarios.Length == 2 && string.Equals(segundo, "AppData", Comparacao))
+                || (dentroDeUsuarios.Length == 3 && string.Equals(segundo, "AppData", Comparacao)
+                    && dentroDeUsuarios[2] is { } s && (s.Equals("Local", Comparacao) || s.Equals("Roaming", Comparacao) || s.Equals("LocalLow", Comparacao))))
+            {
+                return true;
+            }
         }
 
         if (_arvores.Any(a => IgualOuDentro(p, a)))
@@ -163,6 +217,10 @@ public sealed class ListaProtecao
         @"HKLM\SYSTEM", @"HKLM\SAM", @"HKLM\SECURITY", @"HKLM\HARDWARE", @"HKLM\BCD00000000",
         @"HKLM\SOFTWARE\Classes", @"HKLM\SOFTWARE\Policies", @"HKLM\SOFTWARE\WOW6432Node\Classes", @"HKLM\SOFTWARE\WOW6432Node\Policies",
         @"HKCU\Software\Classes", @"HKCU\Software\Policies",
+        @"HKLM\SOFTWARE\Clients", @"HKLM\SOFTWARE\RegisteredApplications", @"HKLM\SOFTWARE\ODBC",
+        @"HKLM\SOFTWARE\WOW6432Node\Clients", @"HKLM\SOFTWARE\WOW6432Node\RegisteredApplications", @"HKLM\SOFTWARE\WOW6432Node\ODBC",
+        @"HKCU\Environment", @"HKCU\Control Panel", @"HKCU\Keyboard Layout", @"HKCU\Console",
+        @"HKCU\Volatile Environment", @"HKCU\AppEvents", @"HKCU\Network",
     ];
 
     /// <summary>Software da Microsoft: protegido, menos a chave de cada programa em Uninstall e App Paths.</summary>
@@ -276,6 +334,17 @@ public sealed class ListaProtecao
     ];
 
     // ---------------------------------------------------------------- utilidades
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", EntryPoint = "GetLongPathNameW", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
+    private static extern uint GetLongPathName(string curto, System.Text.StringBuilder longo, uint tamanho);
+
+    /// <summary>Expande nomes 8.3 (C:\PROGRA~1 vira C:\Program Files). Só funciona para caminhos que existem; senão devolve null.</summary>
+    private static string? ExpandirNomesCurtos(string caminho)
+    {
+        var saida = new System.Text.StringBuilder(1024);
+        var n = GetLongPathName(caminho, saida, (uint)saida.Capacity);
+        return n > 0 && n < saida.Capacity ? Normalizar(saida.ToString()) : null;
+    }
 
     private static string Normalizar(string caminho)
     {

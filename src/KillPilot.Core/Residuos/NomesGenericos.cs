@@ -15,6 +15,10 @@ public static class NomesGenericos
         "config", "settings", "shared", "plugins", "packages",
         // Acréscimos da implementação
         "windows", "programs", "program", "apps", "app", "common", "bin", "lib", "local", "roaming",
+        // Acréscimos da revisão independente
+        "launcher", "client", "server", "service", "services", "tools", "tool", "helper", "resources", "assets", "support",
+        "framework", "runtime", "redist", "redistributable", "driver", "drivers", "system", "install", "installer", "setup",
+        "sdk", "crashdumps", "diagnostics", "downloads", "oracle",
     };
 
     public const int TamanhoMinimo = 4;

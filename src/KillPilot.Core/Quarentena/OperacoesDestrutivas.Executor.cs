@@ -16,8 +16,11 @@ public interface IExecutorDestrutivo
 {
     void CriarPasta(string caminho);
 
-    /// <summary>Oculta + sistema + ACL só para Administradores e SYSTEM (só a pasta da quarentena).</summary>
-    void ProtegerPastaDaQuarentena(string caminho);
+    /// <summary>
+    /// Cria a pasta da quarentena. Com <paramref name="protegida"/>, ela já nasce com ACL só para Administradores e
+    /// SYSTEM (sem janela em que fique aberta) e oculta + sistema.
+    /// </summary>
+    void CriarPastaDaQuarentena(string caminho, bool protegida);
 
     void MoverPasta(string origem, string destino);
 
@@ -49,9 +52,14 @@ public sealed partial class OperacoesDestrutivas
     {
         public void CriarPasta(string caminho) => Directory.CreateDirectory(caminho);
 
-        public void ProtegerPastaDaQuarentena(string caminho)
+        public void CriarPastaDaQuarentena(string caminho, bool protegida)
         {
-            var info = new DirectoryInfo(caminho);
+            if (!protegida)
+            {
+                Directory.CreateDirectory(caminho);
+                return;
+            }
+
             var seguranca = new DirectorySecurity();
             seguranca.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
             var heranca = InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit;
@@ -61,7 +69,8 @@ public sealed partial class OperacoesDestrutivas
                     new SecurityIdentifier(sid, null), FileSystemRights.FullControl, heranca, PropagationFlags.None, AccessControlType.Allow));
             }
 
-            info.SetAccessControl(seguranca);
+            var info = new DirectoryInfo(caminho);
+            FileSystemAclExtensions.Create(info, seguranca); // criada JÁ com o ACL
             info.Attributes |= FileAttributes.Hidden | FileAttributes.System;
         }
 

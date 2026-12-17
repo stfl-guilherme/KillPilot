@@ -18,6 +18,8 @@ public static class ArquivosDeUsuario
         ".mp3", ".flac", ".m4a",
         // saves de jogos
         ".sav", ".save", ".sl2", ".savegame", ".rpgsave", ".wld",
+        // bancos de dados, e-mail, cofres de senha, discos virtuais e certificados (dado do usuário em ProgramData/AppData)
+        ".pst", ".ost", ".kdbx", ".kdb", ".sqlite", ".sqlite3", ".sql", ".mdf", ".ldf", ".ibd", ".vhd", ".vhdx", ".vmdk", ".pfx", ".p12", ".key",
     };
 
     private static readonly HashSet<string> PastasDeUsuario = new(StringComparer.OrdinalIgnoreCase)

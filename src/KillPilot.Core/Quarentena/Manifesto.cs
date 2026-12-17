@@ -121,6 +121,7 @@ public sealed class GerenciadorManifesto(string arquivo)
     public void Gravar(ItemQuarentena item)
     {
         lock (_trava)
+        using (EntreProcessos())
         {
             var dados = Carregar();
             var indice = dados.Itens.FindIndex(i => i.Id == item.Id);
@@ -141,6 +142,7 @@ public sealed class GerenciadorManifesto(string arquivo)
     public void Esquecer(Guid id)
     {
         lock (_trava)
+        using (EntreProcessos())
         {
             var dados = Carregar();
             if (dados.Itens.RemoveAll(i => i.Id == id) > 0)
@@ -157,9 +159,54 @@ public sealed class GerenciadorManifesto(string arquivo)
             return new DadosDoManifesto();
         }
 
-        var texto = File.ReadAllText(Arquivo);
-        return JsonSerializer.Deserialize<DadosDoManifesto>(texto, Opcoes)
+        try
+        {
+            return Ler(Arquivo);
+        }
+        catch (Exception ex) when (ex is JsonException or InvalidDataException)
+        {
+            // Principal ilegível (ex.: queda de energia no meio da troca): usa a última cópia boa.
+            if (File.Exists(Arquivo + ".bak"))
+            {
+                return Ler(Arquivo + ".bak");
+            }
+
+            throw;
+        }
+    }
+
+    private static DadosDoManifesto Ler(string arquivo) =>
+        JsonSerializer.Deserialize<DadosDoManifesto>(File.ReadAllText(arquivo), Opcoes)
             ?? throw new InvalidDataException("Manifesto de quarentena vazio ou inválido.");
+
+    /// <summary>Um mutex nomeado: duas instâncias do app não gravam o manifesto ao mesmo tempo (perderiam itens).</summary>
+    private IDisposable EntreProcessos()
+    {
+        var nome = @"Local\KillPilotManifesto-" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+            System.Text.Encoding.UTF8.GetBytes(Path.GetFullPath(Arquivo).ToLowerInvariant())))[..16];
+        var mutex = new Mutex(false, nome);
+        try
+        {
+            if (!mutex.WaitOne(TimeSpan.FromSeconds(15)))
+            {
+                throw new IOException("O manifesto está em uso por outra instância do KillPilot.");
+            }
+        }
+        catch (AbandonedMutexException)
+        {
+            // a outra instância caiu segurando o mutex: seguimos, o arquivo é gravado de forma atômica.
+        }
+
+        return new LiberaMutex(mutex);
+    }
+
+    private sealed class LiberaMutex(Mutex mutex) : IDisposable
+    {
+        public void Dispose()
+        {
+            mutex.ReleaseMutex();
+            mutex.Dispose();
+        }
     }
 
     /// <summary>Grava em um arquivo temporário e troca, para não deixar o manifesto pela metade.</summary>
@@ -171,8 +218,20 @@ public sealed class GerenciadorManifesto(string arquivo)
             Directory.CreateDirectory(pasta);
         }
 
+        // Grava no temporário e força o disco (Flush(true)); guarda a versão anterior como .bak; só então troca.
         var temporario = Arquivo + ".tmp";
-        File.WriteAllText(temporario, JsonSerializer.Serialize(dados, Opcoes));
+        using (var fluxo = new FileStream(temporario, FileMode.Create, FileAccess.Write, FileShare.None))
+        {
+            var bytes = System.Text.Encoding.UTF8.GetBytes(JsonSerializer.Serialize(dados, Opcoes));
+            fluxo.Write(bytes);
+            fluxo.Flush(flushToDisk: true);
+        }
+
+        if (File.Exists(Arquivo))
+        {
+            File.Copy(Arquivo, Arquivo + ".bak", overwrite: true);
+        }
+
         File.Move(temporario, Arquivo, overwrite: true);
     }
 }
