@@ -323,6 +323,16 @@ public sealed class ListaProtecao
         return ChavesDeInicializacao.Any(c => string.Equals(logico, c, Comparacao));
     }
 
+    /// <summary>A lista inteira em texto, só para o usuário VER em Configurações (a interface não altera nada).</summary>
+    public IReadOnlyList<string> Resumo() =>
+    [
+        .. _arvores.Order(StringComparer.OrdinalIgnoreCase).Select(p => $"Pasta, com tudo dentro: {p}"),
+        .. _exatos.Order(StringComparer.OrdinalIgnoreCase).Select(p => $"Pasta (e as de cima): {p}"),
+        .. ChavesExatas.Order(StringComparer.OrdinalIgnoreCase).Select(k => $"Chave de registro (e as de cima): {k}"),
+        .. ArvoresDeChaves.Order(StringComparer.OrdinalIgnoreCase).Select(k => $"Chave de registro, com tudo dentro: {k}"),
+        .. ArvoresMicrosoftDeChaves.Order(StringComparer.OrdinalIgnoreCase).Select(k => $"Chave da Microsoft, com tudo dentro: {k}"),
+    ];
+
     private static readonly string[] ChavesDeInicializacao =
     [
         @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run",

@@ -7,7 +7,22 @@ public partial class App : Application
     /// <summary>Modo isolado: só cria o ponto de restauração e mostra o resultado.</summary>
     public const string ArgumentoTestarPontoRestauracao = "--testar-ponto-restauracao";
 
+    private static Window? _principal;
     private Window? _janela;
+
+    /// <summary>Aplica o tema escolhido em Configurações na janela principal.</summary>
+    public static void AplicarTema(KillPilot.Core.Configuracoes.TemaDoApp tema)
+    {
+        if (_principal?.Content is FrameworkElement raiz)
+        {
+            raiz.RequestedTheme = tema switch
+            {
+                KillPilot.Core.Configuracoes.TemaDoApp.Claro => ElementTheme.Light,
+                KillPilot.Core.Configuracoes.TemaDoApp.Escuro => ElementTheme.Dark,
+                _ => ElementTheme.Default,
+            };
+        }
+    }
 
     public App()
     {
@@ -51,5 +66,7 @@ public partial class App : Application
         var modoIsolado = linha.Any(a => string.Equals(a, ArgumentoTestarPontoRestauracao, StringComparison.OrdinalIgnoreCase));
         _janela = modoIsolado ? new TestePontoRestauracaoWindow() : new MainWindow();
         _janela.Activate();
+        _principal = _janela;
+        AplicarTema(KillPilot.Core.Configuracoes.ConfiguracoesDoApp.Carregar(KillPilot.Core.Configuracoes.ConfiguracoesDoApp.ArquivoPadrao).Tema);
     }
 }

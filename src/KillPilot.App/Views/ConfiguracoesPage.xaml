@@ -2,8 +2,50 @@
     x:Class="KillPilot.App.Views.ConfiguracoesPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <StackPanel Margin="24,28,24,0" Spacing="4">
-        <TextBlock Text="Configurações" Style="{StaticResource TitleTextBlockStyle}" />
-        <TextBlock Text="Esta tela ainda está em construção." Style="{StaticResource KpLegendaStyle}" />
-    </StackPanel>
+
+    <ScrollViewer>
+        <StackPanel Margin="24,20,24,24" Spacing="16" MaxWidth="900" HorizontalAlignment="Left">
+            <TextBlock Text="Configurações" Style="{StaticResource TitleTextBlockStyle}" />
+
+            <Border Style="{StaticResource KpCartaoStyle}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Aparência" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <ComboBox Header="Tema" SelectedIndex="{x:Bind ViewModel.IndiceDoTema, Mode=TwoWay}" MinWidth="220">
+                        <ComboBoxItem Content="Seguir o Windows" />
+                        <ComboBoxItem Content="Claro" />
+                        <ComboBoxItem Content="Escuro" />
+                    </ComboBox>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource KpCartaoStyle}">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Proteção" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <ToggleSwitch x:Name="InterruptorSimulacao" Header="Modo simulação" OnContent="Ligado: nada é desinstalado nem movido" OffContent="Desligado: remoções reais"
+                                  IsOn="{x:Bind ViewModel.Simulacao, Mode=OneWay}" Toggled="AoAlternarSimulacao" />
+                    <InfoBar IsOpen="{x:Bind ViewModel.TravaAtiva}" IsClosable="False" Severity="Warning" Message="{x:Bind ViewModel.TextoDaTrava}" />
+                    <ToggleSwitch Header="Criar ponto de restauração antes de desinstalar"
+                                  IsOn="{x:Bind ViewModel.CriarPonto, Mode=TwoWay}" />
+                    <Expander Header="Ver a lista de proteção (somente leitura)" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                        <StackPanel Spacing="8">
+                            <TextBlock TextWrapping="Wrap" Style="{StaticResource KpLegendaStyle}"
+                                       Text="Estas pastas e chaves do registro nunca são movidas nem apagadas. A lista é fixa no código; a interface não consegue mudá-la." />
+                            <ListView ItemsSource="{x:Bind ViewModel.ListaDeProtecao}" SelectionMode="None" MaxHeight="320" />
+                        </StackPanel>
+                    </Expander>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource KpCartaoStyle}">
+                <StackPanel Spacing="6">
+                    <TextBlock Text="Sobre" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <TextBlock Text="{x:Bind ViewModel.Versao}" />
+                    <TextBlock Text="KillPilot, licença MIT. Projeto pessoal e gratuito." />
+                    <TextBlock TextWrapping="Wrap" Style="{StaticResource KpLegendaStyle}"
+                               Text="Fornecido como está, sem garantia de qualquer tipo. O uso é por conta e risco de quem usa." />
+                    <HyperlinkButton Content="Código no GitHub" NavigateUri="https://github.com/stfl-guilherme/KillPilot" Padding="0" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
 </Page>

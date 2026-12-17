@@ -1,9 +1,68 @@
 <Page
     x:Class="KillPilot.App.Views.HistoricoPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <StackPanel Margin="24,28,24,0" Spacing="4">
-        <TextBlock Text="Histórico e quarentena" Style="{StaticResource TitleTextBlockStyle}" />
-        <TextBlock Text="Esta tela ainda está em construção." Style="{StaticResource KpLegendaStyle}" />
-    </StackPanel>
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:KillPilot.App.Controls"
+    xmlns:vm="using:KillPilot.App.ViewModels">
+
+    <Page.Resources>
+        <DataTemplate x:Key="LinhaDaQuarentena" x:DataType="vm:ItemDaQuarentena">
+            <Grid ColumnSpacing="12" MinHeight="56" Padding="0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="132" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid VerticalAlignment="Top">
+                    <controls:Selo Style="{StaticResource KpSeloProvavelStyle}" Texto="{x:Bind Estado}" Glifo="&#xE916;" Visibility="{x:Bind ContadorAmbar}" />
+                    <TextBlock Text="{x:Bind Estado}" Style="{StaticResource KpLegendaStyle}" VerticalAlignment="Center" Visibility="{x:Bind ContadorNormal}" />
+                </Grid>
+                <StackPanel Grid.Column="1" Spacing="2">
+                    <TextBlock Text="{x:Bind Programa}" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                    <TextBlock Text="{x:Bind Descricao}" Style="{StaticResource KpMonoStyle}" TextWrapping="Wrap" />
+                    <TextBlock Text="{x:Bind Detalhe}" Style="{StaticResource KpLegendaStyle}" />
+                    <controls:Selo Style="{StaticResource KpSeloVerificarStyle}" Texto="Disco indisponível" Glifo="&#xE783;" Visibility="{x:Bind AvisoDeDisco}" HorizontalAlignment="Left" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top" Visibility="{x:Bind Acoes}">
+                    <Button Content="Restaurar" IsEnabled="{x:Bind PodeRestaurar}" Click="AoRestaurar" Tag="{x:Bind}"
+                            AutomationProperties.Name="Restaurar" />
+                    <Button Content="Apagar definitivamente" Click="AoApagar" Tag="{x:Bind}"
+                            AutomationProperties.Name="Apagar definitivamente" />
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+    </Page.Resources>
+
+    <Grid Margin="24,20,24,24" RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Spacing="4">
+            <TextBlock Text="Histórico e quarentena" Style="{StaticResource TitleTextBlockStyle}" />
+            <TextBlock Text="Nada é apagado de vez: os itens ficam aqui por 30 dias e dá para restaurar cada um." Style="{StaticResource KpLegendaStyle}" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Spacing="8">
+            <InfoBar IsOpen="{x:Bind ViewModel.TemMensagem, Mode=TwoWay}" Message="{x:Bind ViewModel.Mensagem, Mode=OneWay}"
+                     Severity="Informational" />
+            <InfoBar IsOpen="{x:Bind ViewModel.TemErro, Mode=OneWay}" IsClosable="False" Severity="Error" Title="Erro" Message="{x:Bind ViewModel.Erro, Mode=OneWay}" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="2">
+            <Border Style="{StaticResource KpCartaoStyle}" VerticalAlignment="Top" Visibility="{x:Bind ViewModel.TemItens, Mode=OneWay}">
+                <ItemsControl ItemsSource="{x:Bind ViewModel.Itens}" ItemTemplate="{StaticResource LinhaDaQuarentena}" />
+            </Border>
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="2" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4" Visibility="{x:Bind ViewModel.Vazio, Mode=OneWay}">
+            <TextBlock Text="A quarentena está vazia" Style="{StaticResource BodyStrongTextBlockStyle}" HorizontalAlignment="Center" />
+            <TextBlock Text="Quando você desinstalar um programa e mover os resíduos, eles aparecem aqui." Style="{StaticResource KpLegendaStyle}" HorizontalAlignment="Center" />
+        </StackPanel>
+
+        <ProgressRing Grid.Row="2" IsActive="{x:Bind ViewModel.Carregando, Mode=OneWay}" Width="32" Height="32"
+                      HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{x:Bind ViewModel.Carregando, Mode=OneWay}" />
+    </Grid>
 </Page>

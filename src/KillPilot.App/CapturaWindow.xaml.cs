@@ -41,7 +41,18 @@ public sealed partial class CapturaWindow : Window
             "concluido" => PassoDaDesinstalacao.Concluido,
             _ => PassoDaDesinstalacao.Confirmar,
         };
-        Quadro.Navigate(typeof(DesinstalacaoPage), new CapturaArgs(programa, passo));
+        switch (nome)
+        {
+            case "historico":
+                Quadro.Navigate(typeof(HistoricoPage));
+                break;
+            case "configuracoes":
+                Quadro.Navigate(typeof(ConfiguracoesPage));
+                break;
+            default:
+                Quadro.Navigate(typeof(DesinstalacaoPage), new CapturaArgs(programa, passo));
+                break;
+        }
 
         if (nome.StartsWith("dialogo-", StringComparison.Ordinal))
         {
