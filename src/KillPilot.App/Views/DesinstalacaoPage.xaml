@@ -1,0 +1,121 @@
+<Page
+    x:Class="KillPilot.App.Views.DesinstalacaoPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:KillPilot.App.Controls"
+    xmlns:vm="using:KillPilot.App.ViewModels">
+
+    <Page.Resources>
+        <DataTemplate x:Key="LinhaMarcavel" x:DataType="vm:ResiduoMarcavel">
+            <Grid ColumnSpacing="12" MinHeight="40" Padding="0,6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="104" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <CheckBox
+                    IsChecked="{x:Bind Marcado, Mode=TwoWay}"
+                    MinWidth="0"
+                    VerticalAlignment="Top"
+                    Checked="AoMarcar"
+                    Unchecked="AoMarcar"
+                    AutomationProperties.Name="{x:Bind Item.Caminho}" />
+                <Grid Grid.Column="1" VerticalAlignment="Top">
+                    <controls:Selo Style="{StaticResource KpSeloSeguroStyle}" Texto="{x:Bind Item.TextoSelo}" Glifo="&#xE73E;" Visibility="{x:Bind Item.EhSeguro}" />
+                    <controls:Selo Style="{StaticResource KpSeloProvavelStyle}" Texto="{x:Bind Item.TextoSelo}" Glifo="&#xE7BA;" Visibility="{x:Bind Item.EhProvavel}" />
+                    <controls:Selo Style="{StaticResource KpSeloVerificarStyle}" Texto="{x:Bind Item.TextoSelo}" Glifo="&#xE783;" Visibility="{x:Bind Item.EhVerificar}" />
+                </Grid>
+                <StackPanel Grid.Column="2" Spacing="2">
+                    <TextBlock Text="{x:Bind Item.Caminho}" Style="{StaticResource KpMonoStyle}" />
+                    <TextBlock Text="{x:Bind Item.Detalhe}" Style="{StaticResource KpLegendaStyle}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+    </Page.Resources>
+
+    <Grid Margin="24,20,24,24" RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Button Style="{StaticResource SubtleButtonStyle}" Click="AoVoltar" AutomationProperties.Name="Voltar para Programas">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <FontIcon Glyph="&#xE72B;" FontSize="14" />
+                <TextBlock Text="Programas" />
+            </StackPanel>
+        </Button>
+
+        <StackPanel Grid.Row="1" Spacing="4">
+            <TextBlock Text="{x:Bind ViewModel.NomeDoPrograma}" Style="{StaticResource TitleTextBlockStyle}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{x:Bind ViewModel.TextoDoPasso, Mode=OneWay}" Style="{StaticResource KpLegendaStyle}" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Spacing="8">
+            <InfoBar IsOpen="{x:Bind ViewModel.Simulacao, Mode=OneWay}" IsClosable="False" Severity="Informational"
+                     Title="Modo simulação" Message="Nada será desinstalado nem movido; a tela mostra o que aconteceria." />
+            <InfoBar IsOpen="{x:Bind ViewModel.TemAvisoDeTrava, Mode=OneWay}" IsClosable="False" Severity="Warning" Message="{x:Bind ViewModel.AvisoDeTrava, Mode=OneWay}" />
+        </StackPanel>
+
+        <Grid Grid.Row="3">
+            <!-- 1. Confirmar -->
+            <Border Style="{StaticResource KpCartaoStyle}" VerticalAlignment="Top" Visibility="{x:Bind ViewModel.NoConfirmar, Mode=OneWay}">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Desinstalar este programa?" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <TextBlock TextWrapping="Wrap" Text="Primeiro criamos um ponto de restauração. Depois abrimos o desinstalador do próprio programa. No fim você escolhe quais restos mover para a quarentena; nada é apagado de vez e dá para restaurar." />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button x:Name="BotaoCancelar" Content="Cancelar" Click="AoVoltar" Style="{StaticResource AccentButtonStyle}" />
+                        <Button Content="Desinstalar" Command="{x:Bind ViewModel.IniciarCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- 2. Remover -->
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" Visibility="{x:Bind ViewModel.NoRemover, Mode=OneWay}">
+                <ProgressRing IsActive="{x:Bind ViewModel.Ocupado, Mode=OneWay}" Width="32" Height="32" />
+                <TextBlock Text="{x:Bind ViewModel.Status, Mode=OneWay}" Style="{StaticResource KpLegendaStyle}" TextWrapping="Wrap" />
+            </StackPanel>
+
+            <!-- 3. Resíduos -->
+            <Grid RowSpacing="12" Visibility="{x:Bind ViewModel.NosResiduos, Mode=OneWay}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <ScrollViewer>
+                    <StackPanel Spacing="16" Padding="0,0,12,0">
+                        <Border Style="{StaticResource KpCartaoStyle}">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Arquivos e pastas" Style="{StaticResource SubtitleTextBlockStyle}" />
+                                <ItemsControl ItemsSource="{x:Bind ViewModel.Arquivos}" ItemTemplate="{StaticResource LinhaMarcavel}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource KpCartaoStyle}">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Registro" Style="{StaticResource SubtitleTextBlockStyle}" />
+                                <ItemsControl ItemsSource="{x:Bind ViewModel.Registro}" ItemTemplate="{StaticResource LinhaMarcavel}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+                <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
+                    <Button Content="Pular" Command="{x:Bind ViewModel.PularResiduosCommand}" />
+                    <Button Content="Mover marcados para a quarentena" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind ViewModel.MoverMarcadosCommand}" />
+                    <TextBlock Text="{x:Bind ViewModel.TextoMarcados, Mode=OneWay}" VerticalAlignment="Center" Style="{StaticResource KpLegendaStyle}" />
+                </StackPanel>
+            </Grid>
+
+            <!-- 4. Concluído -->
+            <Border Style="{StaticResource KpCartaoStyle}" VerticalAlignment="Top" Visibility="{x:Bind ViewModel.NoConcluido, Mode=OneWay}">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Concluído" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <TextBlock Text="{x:Bind ViewModel.ResumoFinal, Mode=OneWay}" TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{x:Bind ViewModel.Relatorio}" />
+                    <Button Content="Voltar para Programas" Click="AoVoltar" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Page>

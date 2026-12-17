@@ -18,6 +18,10 @@ public sealed class ConfiguracoesDoApp
 {
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 
+    /// <summary>%ProgramData%\KillPilot\configuracoes.json</summary>
+    public static string ArquivoPadrao { get; } = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "KillPilot", "configuracoes.json");
+
     public bool Simulacao { get; set; } = true;
 
     public bool CriarPontoDeRestauracao { get; set; } = true;

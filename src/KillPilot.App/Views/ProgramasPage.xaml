@@ -262,13 +262,13 @@
                                 HorizontalAlignment="Stretch"
                                 Command="{x:Bind ViewModel.AbrirPastaCommand}"
                                 IsEnabled="{x:Bind ViewModel.Selecionado.TemLocal, Mode=OneWay}" />
-                            <!-- A remoção entra mais adiante; por enquanto a tela é somente leitura. -->
                             <Button
                                 Grid.Column="1"
                                 Content="Desinstalar"
                                 Style="{StaticResource AccentButtonStyle}"
                                 HorizontalAlignment="Stretch"
-                                IsEnabled="False" />
+                                Click="AoDesinstalar"
+                                IsEnabled="{x:Bind ViewModel.TemSelecionado, Mode=OneWay}" />
                         </Grid>
                     </Grid>
                 </Grid>

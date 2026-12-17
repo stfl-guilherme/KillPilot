@@ -52,6 +52,14 @@ public sealed partial class ProgramasPage : Page
         }
     }
 
+    private void AoDesinstalar(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel.Selecionado is { } item)
+        {
+            Frame.Navigate(typeof(DesinstalacaoPage), item.Programa);
+        }
+    }
+
     private void AoAlternarDetalhes(object sender, RoutedEventArgs e) => AtualizarPainel();
 
     private void AoMudarBusca(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)

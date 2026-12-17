@@ -17,6 +17,24 @@ public sealed class FluxoDeDesinstalacao(
     OperacoesDestrutivas operacoes,
     Func<IReadOnlyList<ProgramaInstalado>> listarInstalados)
 {
+    /// <summary>Monta o fluxo com as peças reais. A simulação pedida pode ser mantida ligada pela <c>TravaDeSeguranca</c>.</summary>
+    public static FluxoDeDesinstalacao Criar(bool simulacaoPedida)
+    {
+        var opcoes = new OpcoesQuarentena();
+        var log = new LogDeOperacoes(opcoes.PastaDosLogs);
+        var operacoes = OperacoesDestrutivas.ComExecutorReal(
+            new Protecao.ListaProtecao(Protecao.AmbienteDoSistema.Atual()), new GerenciadorManifesto(opcoes.ArquivoDoManifesto), log, opcoes, simulacaoPedida);
+        var leitor = new LeitorProgramas();
+        return new FluxoDeDesinstalacao(
+            new PontoDeRestauracao(new RestauracaoWmi(), log),
+            new DesinstaladorOficial(() => leitor.Listar(), log),
+            VarreduraResiduos.Padrao(),
+            operacoes,
+            () => leitor.Listar());
+    }
+
+    public OperacoesDestrutivas Operacoes => operacoes;
+
     /// <summary>Lista de programas de ANTES da remoção: a varredura precisa saber quem são os "outros".</summary>
     public IReadOnlyList<ProgramaInstalado> ProgramasAntes { get; private set; } = [];
 
