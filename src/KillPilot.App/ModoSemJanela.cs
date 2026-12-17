@@ -50,7 +50,7 @@ internal static class ModoSemJanela
             new GerenciadorManifesto(opcoes.ArquivoDoManifesto),
             new LogDeOperacoes(opcoes.PastaDosLogs),
             opcoes,
-            simulacao: false);
+            simulacao: false, escopoDeTeste: true);
 
         var relatorio = new VerificacaoDeRegistro(operacoes).Executar();
         Gravar(saida, new

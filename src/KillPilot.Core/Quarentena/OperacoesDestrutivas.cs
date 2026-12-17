@@ -3,6 +3,7 @@ using System.Security;
 using System.Security.AccessControl;
 using System.Security.Principal;
 using KillPilot.Core.Protecao;
+using KillPilot.Core.Seguranca;
 using KillPilot.Core.Residuos;
 using Microsoft.Win32;
 
@@ -85,11 +86,42 @@ public sealed partial class OperacoesDestrutivas(
     }
 
     /// <summary>Com o executor real (o único código que de fato altera disco e registro).</summary>
+    /// <remarks>
+    /// <see cref="TravaDeSeguranca"/>: fora do Sandbox, a simulação não desliga. Única exceção: <paramref name="escopoDeTeste"/>,
+    /// que limita a operação a pastas dentro de %TEMP% e a chaves cujo último nome começa com "KillPilotTeste"
+    /// (PoC <c>--poc</c> e testes do executor); nunca vale para programas reais.
+    /// </remarks>
     public static OperacoesDestrutivas ComExecutorReal(
-        ListaProtecao protecao, GerenciadorManifesto manifesto, LogDeOperacoes log, OpcoesQuarentena opcoes, bool simulacao = true) =>
-        new(protecao, manifesto, log, opcoes, new ExecutorReal(), simulacao);
+        ListaProtecao protecao, GerenciadorManifesto manifesto, LogDeOperacoes log, OpcoesQuarentena opcoes, bool simulacao = true,
+        bool escopoDeTeste = false)
+    {
+        var efetiva = TravaDeSeguranca.SimulacaoEfetiva(simulacao, DeteccaoDeSandbox.EstaNoSandbox(), escopoDeTeste);
+        var operacoes = new OperacoesDestrutivas(protecao, manifesto, log, opcoes, new ExecutorReal(), efetiva)
+        {
+            SimulacaoForcadaPelaTrava = efetiva && !simulacao,
+            EscopoDeTeste = escopoDeTeste,
+        };
+        if (operacoes.SimulacaoForcadaPelaTrava)
+        {
+            log.Aviso(TravaDeSeguranca.Mensagem);
+        }
+
+        return operacoes;
+    }
 
     public bool Simulacao { get; } = simulacao;
+
+    /// <summary>Pediram para desligar a simulação, mas a trava a manteve ligada (a interface mostra o aviso).</summary>
+    public bool SimulacaoForcadaPelaTrava { get; init; }
+
+    /// <summary>Limita as operações a %TEMP% e a chaves "KillPilotTeste*".</summary>
+    public bool EscopoDeTeste { get; init; }
+
+    private static bool PastaForaDoEscopoDeTeste(string completo) =>
+        !completo.StartsWith(Path.TrimEndingDirectorySeparator(Path.GetFullPath(Path.GetTempPath())) + @"\", StringComparison.OrdinalIgnoreCase);
+
+    private static bool ChaveForaDoEscopoDeTeste(string caminho) =>
+        !Path.GetFileName(caminho.TrimEnd('\\')).StartsWith("KillPilotTeste", StringComparison.OrdinalIgnoreCase);
 
     // ================================================================ pastas
 
@@ -113,6 +145,11 @@ public sealed partial class OperacoesDestrutivas(
         if (!Directory.Exists(completo))
         {
             return Registrar(ResultadoTipo.NaoEncontrado, $"Pasta não encontrada: {completo}");
+        }
+
+        if (EscopoDeTeste && PastaForaDoEscopoDeTeste(completo))
+        {
+            return Registrar(ResultadoTipo.Bloqueado, $"Fora do escopo de teste (só %TEMP%): {completo}");
         }
 
         if (TemAncestralLink(completo))
@@ -197,6 +234,11 @@ public sealed partial class OperacoesDestrutivas(
             return Registrar(ResultadoTipo.Bloqueado, $"Chave protegida pela lista de proteção: {chave.Caminho}");
         }
 
+        if (EscopoDeTeste && ChaveForaDoEscopoDeTeste(chave.Caminho))
+        {
+            return Registrar(ResultadoTipo.Bloqueado, $"Fora do escopo de teste (só chaves KillPilotTeste*): {chave.Caminho}");
+        }
+
         using var baseKey = AbrirBase(chave.Raiz, chave.Visao);
         using (var existente = baseKey.OpenSubKey(chave.Caminho, writable: false))
         {
@@ -277,6 +319,11 @@ public sealed partial class OperacoesDestrutivas(
         if (logico is null || !ListaProtecao.PermiteApagarValor(chave.Raiz, chave.Visao, chave.Caminho))
         {
             return Registrar(ResultadoTipo.Bloqueado, $"Valores desta chave não podem ser apagados: {chave.Caminho}");
+        }
+
+        if (EscopoDeTeste && !nomeValor.StartsWith("KillPilotTeste", StringComparison.OrdinalIgnoreCase))
+        {
+            return Registrar(ResultadoTipo.Bloqueado, "Fora do escopo de teste (só valores KillPilotTeste*)");
         }
 
         using var baseKey = AbrirBase(chave.Raiz, chave.Visao);

@@ -41,7 +41,7 @@ public sealed class PocDeRegistroTests : IDisposable
         };
         var ops = OperacoesDestrutivas.ComExecutorReal(
             new ListaProtecao(AmbienteDoSistema.Atual()), new GerenciadorManifesto(opcoes.ArquivoDoManifesto),
-            new LogDeOperacoes(opcoes.PastaDosLogs), opcoes, simulacao: false);
+            new LogDeOperacoes(opcoes.PastaDosLogs), opcoes, simulacao: false, escopoDeTeste: true);
 
         var relatorio = new VerificacaoDeRegistro(ops, _nome, incluirHklm: false).Executar();
 

@@ -25,11 +25,7 @@ internal static class AmbienteDeTeste
     ///    SystemProductName "Virtual Machine"), porque o Sandbox roda sobre o Hyper-V.
     /// Se algum sinal falhar, devolve false: o erro cai para o lado seguro (a suíte pula os testes reais).
     /// </summary>
-    public static bool EstaNoSandbox()
-    {
-        var usuario = string.Equals(Environment.UserName, "WDAGUtilityAccount", StringComparison.OrdinalIgnoreCase);
-        return usuario && FirmwareEhMaquinaVirtualDaMicrosoft();
-    }
+    public static bool EstaNoSandbox() => KillPilot.Core.Seguranca.DeteccaoDeSandbox.EstaNoSandbox();
 
     public static string Descricao() =>
         $"usuário={Environment.UserName}; firmware={Fabricante()}/{Produto()}; elevado={EstaElevado()}; sandbox={EstaNoSandbox()}";
@@ -37,10 +33,6 @@ internal static class AmbienteDeTeste
     /// <summary>Pula o teste atual se estiver elevado fora do Sandbox. Chamar ANTES de qualquer ação.</summary>
     public static void PularSeElevadoForaDoSandbox() =>
         Assert.SkipWhen(EstaElevado() && !EstaNoSandbox(), MensagemElevadoForaDoSandbox);
-
-    private static bool FirmwareEhMaquinaVirtualDaMicrosoft() =>
-        string.Equals(Fabricante(), "Microsoft Corporation", StringComparison.OrdinalIgnoreCase)
-        && string.Equals(Produto(), "Virtual Machine", StringComparison.OrdinalIgnoreCase);
 
     private static string? Fabricante() => LerBios("SystemManufacturer");
 

@@ -70,7 +70,7 @@ public sealed class QuarentenaTests : IDisposable
             new GerenciadorManifesto(opcoes.ArquivoDoManifesto),
             new LogDeOperacoes(opcoes.PastaDosLogs),
             opcoes,
-            simulacao: false);
+            simulacao: false, escopoDeTeste: true);
     }
 
     private string PastaComArquivos(string nome)
