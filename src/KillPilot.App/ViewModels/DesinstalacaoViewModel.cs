@@ -237,4 +237,20 @@ public sealed partial class DesinstalacaoViewModel : ObservableObject
     }
 
     public void Cancelar() => _cancelamento?.Cancel();
+
+    /// <summary>Só para o modo de captura de tela: mostra um passo com dados de exemplo, sem executar nada.</summary>
+    internal void PrepararParaCaptura(PassoDaDesinstalacao passo)
+    {
+        Status = "O desinstalador do programa está aberto. Conclua nele e volte aqui…";
+        if (passo is PassoDaDesinstalacao.Residuos or PassoDaDesinstalacao.Concluido)
+        {
+            Arquivos.Add(new ResiduoMarcavel(new Residuo(TipoResiduo.Pasta, @"C:\Program Files\7-Zip", SeloResiduo.Seguro, "F1", "Pasta de instalação do programa", 5_800_000)));
+            Arquivos.Add(new ResiduoMarcavel(new Residuo(TipoResiduo.Pasta, @"C:\Users\maria\AppData\Roaming\7-Zip", SeloResiduo.Provavel, "F4", "Dados do usuário com o nome do programa; pode ter configurações", 12_000)));
+            Registro.Add(new ResiduoMarcavel(new Residuo(TipoResiduo.ChaveRegistro, @"HKLM\SOFTWARE\Igor Pavlov", SeloResiduo.Verificar, "R5", "Chave do editor; confira antes de mover")));
+            AtualizarMarcados();
+        }
+
+        ResumoFinal = "Exemplo: 2 item(ns) movidos para a quarentena. Dá para restaurar em Histórico e quarentena.";
+        Passo = passo;
+    }
 }

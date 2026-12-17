@@ -88,12 +88,23 @@ public sealed partial class OperacoesDestrutivas(
     /// <summary>Com o executor real (o único código que de fato altera disco e registro).</summary>
     /// <remarks>
     /// <see cref="TravaDeSeguranca"/>: fora do Sandbox, a simulação não desliga. Única exceção: <paramref name="escopoDeTeste"/>,
-    /// que limita a operação a pastas dentro de %TEMP% e a chaves cujo último nome começa com "KillPilotTeste"
+    /// que limita a operação a pastas %TEMP%\KillPilotTeste-* e a chaves cujo último nome começa com "KillPilotTeste"
     /// (PoC <c>--poc</c> e testes do executor); nunca vale para programas reais.
     /// </remarks>
     public static OperacoesDestrutivas ComExecutorReal(
-        ListaProtecao protecao, GerenciadorManifesto manifesto, LogDeOperacoes log, OpcoesQuarentena opcoes, bool simulacao = true,
-        bool escopoDeTeste = false)
+        ListaProtecao protecao, GerenciadorManifesto manifesto, LogDeOperacoes log, OpcoesQuarentena opcoes, bool simulacao = true) =>
+        Montar(protecao, manifesto, log, opcoes, simulacao, escopoDeTeste: false);
+
+    /// <summary>
+    /// INTERNAL de propósito (visível só para os testes e para o <c>--poc</c> do app, ver InternalsVisibleTo): a interface nunca
+    /// consegue pedir o escopo de teste. Só age em %TEMP%\KillPilotTeste-* e em chaves/valores "KillPilotTeste*".
+    /// </summary>
+    internal static OperacoesDestrutivas ComExecutorRealEmEscopoDeTeste(
+        ListaProtecao protecao, GerenciadorManifesto manifesto, LogDeOperacoes log, OpcoesQuarentena opcoes, bool simulacao = false) =>
+        Montar(protecao, manifesto, log, opcoes, simulacao, escopoDeTeste: true);
+
+    private static OperacoesDestrutivas Montar(
+        ListaProtecao protecao, GerenciadorManifesto manifesto, LogDeOperacoes log, OpcoesQuarentena opcoes, bool simulacao, bool escopoDeTeste)
     {
         var efetiva = TravaDeSeguranca.SimulacaoEfetiva(simulacao, DeteccaoDeSandbox.EstaNoSandbox(), escopoDeTeste);
         var operacoes = new OperacoesDestrutivas(protecao, manifesto, log, opcoes, new ExecutorReal(), efetiva)
@@ -117,8 +128,18 @@ public sealed partial class OperacoesDestrutivas(
     /// <summary>Limita as operações a %TEMP% e a chaves "KillPilotTeste*".</summary>
     public bool EscopoDeTeste { get; init; }
 
-    private static bool PastaForaDoEscopoDeTeste(string completo) =>
-        !completo.StartsWith(Path.TrimEndingDirectorySeparator(Path.GetFullPath(Path.GetTempPath())) + @"\", StringComparison.OrdinalIgnoreCase);
+    private static bool PastaForaDoEscopoDeTeste(string completo)
+    {
+        var temp = Path.TrimEndingDirectorySeparator(Path.GetFullPath(Path.GetTempPath())) + @"\";
+        if (!completo.StartsWith(temp, StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        // Só dentro de uma pasta KillPilotTeste-* (nunca o %TEMP% inteiro).
+        var primeiro = completo[temp.Length..].Split('\\')[0];
+        return !primeiro.StartsWith("KillPilotTeste-", StringComparison.OrdinalIgnoreCase);
+    }
 
     private static bool ChaveForaDoEscopoDeTeste(string caminho) =>
         !Path.GetFileName(caminho.TrimEnd('\\')).StartsWith("KillPilotTeste", StringComparison.OrdinalIgnoreCase);
@@ -149,7 +170,7 @@ public sealed partial class OperacoesDestrutivas(
 
         if (EscopoDeTeste && PastaForaDoEscopoDeTeste(completo))
         {
-            return Registrar(ResultadoTipo.Bloqueado, $"Fora do escopo de teste (só %TEMP%): {completo}");
+            return Registrar(ResultadoTipo.Bloqueado, $"Fora do escopo de teste (só %TEMP%\\KillPilotTeste-*): {completo}");
         }
 
         if (TemAncestralLink(completo))

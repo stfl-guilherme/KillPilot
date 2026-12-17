@@ -18,7 +18,7 @@ public sealed class PocDeRegistroTests : IDisposable
     public PocDeRegistroTests()
     {
         AmbienteDeTeste.PularSeElevadoForaDoSandbox();
-        _raiz = Directory.CreateTempSubdirectory("killpilot-poc-").FullName;
+        _raiz = Directory.CreateTempSubdirectory("KillPilotTeste-poc-").FullName;
     }
 
     public void Dispose()
@@ -39,9 +39,9 @@ public sealed class PocDeRegistroTests : IDisposable
             PastaDaQuarentenaNoVolume = _ => Path.Combine(_raiz, "q"),
             ProtegerPastaDaQuarentena = false,
         };
-        var ops = OperacoesDestrutivas.ComExecutorReal(
+        var ops = OperacoesDestrutivas.ComExecutorRealEmEscopoDeTeste(
             new ListaProtecao(AmbienteDoSistema.Atual()), new GerenciadorManifesto(opcoes.ArquivoDoManifesto),
-            new LogDeOperacoes(opcoes.PastaDosLogs), opcoes, simulacao: false, escopoDeTeste: true);
+            new LogDeOperacoes(opcoes.PastaDosLogs), opcoes, simulacao: false);
 
         var relatorio = new VerificacaoDeRegistro(ops, _nome, incluirHklm: false).Executar();
 

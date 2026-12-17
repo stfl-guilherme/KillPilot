@@ -45,12 +45,12 @@ internal static class ModoSemJanela
     private static int Poc(string saida)
     {
         var opcoes = new OpcoesQuarentena { PastaDeDados = Path.Combine(new OpcoesQuarentena().PastaDeDados, "poc") };
-        var operacoes = OperacoesDestrutivas.ComExecutorReal(
+        var operacoes = OperacoesDestrutivas.ComExecutorRealEmEscopoDeTeste(
             new ListaProtecao(AmbienteDoSistema.Atual()),
             new GerenciadorManifesto(opcoes.ArquivoDoManifesto),
             new LogDeOperacoes(opcoes.PastaDosLogs),
             opcoes,
-            simulacao: false, escopoDeTeste: true);
+            simulacao: false);
 
         var relatorio = new VerificacaoDeRegistro(operacoes).Executar();
         Gravar(saida, new

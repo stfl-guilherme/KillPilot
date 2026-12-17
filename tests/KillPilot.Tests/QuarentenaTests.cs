@@ -26,7 +26,7 @@ public sealed class QuarentenaTests : IDisposable
     {
         // Primeiro de tudo, antes de criar qualquer coisa.
         AmbienteDeTeste.PularSeElevadoForaDoSandbox();
-        _raiz = Directory.CreateTempSubdirectory("killpilot-quarentena-").FullName;
+        _raiz = Directory.CreateTempSubdirectory("KillPilotTeste-quarentena-").FullName;
     }
 
     public void Dispose()
@@ -65,12 +65,12 @@ public sealed class QuarentenaTests : IDisposable
     private OperacoesDestrutivas Criar(OpcoesQuarentena? opcoes = null)
     {
         opcoes ??= Opcoes();
-        return OperacoesDestrutivas.ComExecutorReal(
+        return OperacoesDestrutivas.ComExecutorRealEmEscopoDeTeste(
             new ListaProtecao(AmbienteDoSistema.Atual()),
             new GerenciadorManifesto(opcoes.ArquivoDoManifesto),
             new LogDeOperacoes(opcoes.PastaDosLogs),
             opcoes,
-            simulacao: false, escopoDeTeste: true);
+            simulacao: false);
     }
 
     private string PastaComArquivos(string nome)

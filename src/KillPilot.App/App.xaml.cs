@@ -39,6 +39,15 @@ public partial class App : Application
             }
         });
 
+        var linhaDeCaptura = Array.FindIndex(linha, a => string.Equals(a, CapturaWindow.Argumento, StringComparison.OrdinalIgnoreCase));
+        if (linhaDeCaptura >= 0 && linhaDeCaptura + 1 < linha.Length)
+        {
+            string? Valor(string nome) { var i = Array.FindIndex(linha, a => string.Equals(a, nome, StringComparison.OrdinalIgnoreCase)); return i >= 0 && i + 1 < linha.Length ? linha[i + 1] : null; }
+            _janela = new CapturaWindow(linha[linhaDeCaptura + 1], Valor("--tema"), Valor("--saida"));
+            _janela.Activate();
+            return;
+        }
+
         var modoIsolado = linha.Any(a => string.Equals(a, ArgumentoTestarPontoRestauracao, StringComparison.OrdinalIgnoreCase));
         _janela = modoIsolado ? new TestePontoRestauracaoWindow() : new MainWindow();
         _janela.Activate();

@@ -8,4 +8,9 @@
     <!-- WMI: classe SystemRestore (ponto de restauração). -->
     <PackageReference Include="System.Management" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="KillPilot.Tests" />
+    <InternalsVisibleTo Include="KillPilot.App" />
+  </ItemGroup>
+
 </Project>

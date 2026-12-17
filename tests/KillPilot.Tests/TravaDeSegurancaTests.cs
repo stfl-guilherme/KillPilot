@@ -15,8 +15,12 @@ public sealed class TravaDeSegurancaTests : IDisposable
     private OperacoesDestrutivas Real(bool simulacao, bool escopo = false)
     {
         var opcoes = new OpcoesQuarentena { PastaDeDados = Path.Combine(_raiz, "dados"), ProtegerPastaDaQuarentena = false };
-        return OperacoesDestrutivas.ComExecutorReal(new ListaProtecao(AmbienteDoSistema.Atual()), new GerenciadorManifesto(opcoes.ArquivoDoManifesto),
-            new LogDeOperacoes(opcoes.PastaDosLogs), opcoes, simulacao, escopo);
+        var protecao = new ListaProtecao(AmbienteDoSistema.Atual());
+        var manifesto = new GerenciadorManifesto(opcoes.ArquivoDoManifesto);
+        var log = new LogDeOperacoes(opcoes.PastaDosLogs);
+        return escopo
+            ? OperacoesDestrutivas.ComExecutorRealEmEscopoDeTeste(protecao, manifesto, log, opcoes, simulacao)
+            : OperacoesDestrutivas.ComExecutorReal(protecao, manifesto, log, opcoes, simulacao);
     }
 
     [Fact]
@@ -55,6 +59,23 @@ public sealed class TravaDeSegurancaTests : IDisposable
 
         var chave = ops.ApagarChaveParaQuarentena(new ChaveRegistroRef(RaizRegistro.CurrentUser, VisaoRegistro.Visao64, @"Software\ProgramaReal"), "X", "R4");
         Assert.Equal(ResultadoTipo.Bloqueado, chave.Tipo);
+    }
+
+    [Fact]
+    public void Escopo_de_teste_nao_toca_numa_pasta_comum_dentro_de_TEMP()
+    {
+        var comum = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "pasta-comum-" + Guid.NewGuid().ToString("N"))).FullName;
+        try
+        {
+            var r = Real(simulacao: false, escopo: true).MoverPastaParaQuarentena(comum, "X", "F2");
+
+            Assert.Equal(ResultadoTipo.Bloqueado, r.Tipo);
+            Assert.True(Directory.Exists(comum));
+        }
+        finally
+        {
+            Directory.Delete(comum, recursive: true);
+        }
     }
 
     [Fact]
