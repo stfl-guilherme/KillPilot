@@ -1,0 +1,48 @@
+<Window
+    x:Class="KillPilot.App.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:programas="using:KillPilot.Core.Programas"
+    xmlns:poc="using:KillPilot.Core.Poc"
+    Title="KillPilot (prova de conceito)">
+    <Grid Padding="24" RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="{x:Bind ViewModel.EstadoAdmin, Mode=OneWay}" Style="{StaticResource SubtitleTextBlockStyle}" />
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
+            <Button Content="Listar programas" Command="{x:Bind ViewModel.ListarProgramasCommand}" />
+            <Button Content="Criar chave de teste" Command="{x:Bind ViewModel.CriarChaveCommand}" />
+            <Button Content="Verificar" Command="{x:Bind ViewModel.VerificarCommand}" />
+            <Button Content="Apagar chave de teste" Command="{x:Bind ViewModel.ApagarChaveCommand}" />
+        </StackPanel>
+
+        <TextBlock Grid.Row="2" Text="{x:Bind ViewModel.Resumo, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
+
+        <ListView Grid.Row="3" ItemsSource="{x:Bind ViewModel.Passos}" SelectionMode="None" Header="Passos da verificação">
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="poc:PassoPoc">
+                    <TextBlock Text="{x:Bind Descricao}" />
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+
+        <ListView Grid.Row="4" ItemsSource="{x:Bind ViewModel.Programas}" SelectionMode="None" Header="Programas encontrados">
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="programas:ProgramaInstalado">
+                    <TextBlock>
+                        <Run Text="{x:Bind Nome}" />
+                        <Run Text="{x:Bind Versao}" Foreground="Gray" />
+                        <Run Text="{x:Bind CaminhoChave}" Foreground="Gray" FontSize="11" />
+                    </TextBlock>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+    </Grid>
+</Window>

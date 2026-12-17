@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/KillPilot.App/KillPilot.App.csproj" />
+    <Project Path="src/KillPilot.Core/KillPilot.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/KillPilot.Tests/KillPilot.Tests.csproj" />
+  </Folder>
+</Solution>

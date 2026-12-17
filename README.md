@@ -62,6 +62,24 @@ junto com o clone):
 git config core.hooksPath .githooks
 ```
 
+### Depurar como administrador
+
+O `app.manifest` exige `requireAdministrator`, então o app só inicia elevado.
+Se o Visual Studio não estiver elevado, o F5 falha com "a operação solicitada requer elevação".
+
+1. Feche o Visual Studio.
+2. Clique com o botão direito no atalho, **Executar como administrador**, e abra `KillPilot.slnx`.
+3. Deixe `KillPilot.App` como projeto de inicialização e aperte F5 (perfil não empacotado).
+
+Pela linha de comando, num terminal aberto como administrador:
+
+```powershell
+dotnet run --project src/KillPilot.App
+dotnet run --project tests/KillPilot.Tests
+```
+
+O .NET SDK é fixado em 10.0.x pelo `global.json` (o Visual Studio 2026 também instala o .NET 11).
+
 Testes manuais são feitos sempre em máquina virtual (VirtualBox ou Windows
 Sandbox), nunca na máquina principal. Detalhes em
 [docs/ARQUITETURA.md](docs/ARQUITETURA.md#testes).
