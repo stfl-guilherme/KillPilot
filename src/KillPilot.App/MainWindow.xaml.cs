@@ -56,15 +56,27 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    private void AoInvocarItem(NavigationView sender, NavigationViewItemInvokedEventArgs args)
+    {
+        // Clicar no item já selecionado não dispara SelectionChanged: volta à tela raiz da seção.
+        var pagina = PaginaDaTag(args.InvokedItemContainer?.Tag as string);
+        if (pagina is not null && Quadro.CurrentSourcePageType != pagina)
+        {
+            Quadro.Navigate(pagina);
+        }
+    }
+
+    private static Type? PaginaDaTag(string? tag) => tag switch
+    {
+        "programas" => typeof(ProgramasPage),
+        "historico" => typeof(HistoricoPage),
+        "configuracoes" => typeof(ConfiguracoesPage),
+        _ => null,
+    };
+
     private void AoMudarSelecao(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {
-        var pagina = (args.SelectedItemContainer?.Tag as string) switch
-        {
-            "programas" => typeof(ProgramasPage),
-            "historico" => typeof(HistoricoPage),
-            "configuracoes" => typeof(ConfiguracoesPage),
-            _ => null,
-        };
+        var pagina = PaginaDaTag(args.SelectedItemContainer?.Tag as string);
 
         if (pagina is not null && Quadro.CurrentSourcePageType != pagina)
         {

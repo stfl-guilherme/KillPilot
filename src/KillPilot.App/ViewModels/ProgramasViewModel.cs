@@ -64,6 +64,8 @@ public sealed partial class ProgramasViewModel : ObservableObject
     [ObservableProperty]
     public partial bool SemResultados { get; set; }
 
+    public IReadOnlyList<ProgramaInstalado> TodosOsProgramas => [.. _todos.Select(p => p.Programa)];
+
     public bool TemSelecionado => Selecionado is not null;
 
     public async Task CarregarAsync()

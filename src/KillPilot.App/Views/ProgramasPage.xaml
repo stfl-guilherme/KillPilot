@@ -177,6 +177,7 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                             <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
                         <StackPanel Orientation="Horizontal" Spacing="12">
@@ -245,7 +246,13 @@
                             </StackPanel>
                         </ScrollViewer>
 
-                        <Grid Grid.Row="2" ColumnSpacing="8">
+                        <Button
+                            Grid.Row="2"
+                            Content="Ver resíduos"
+                            HorizontalAlignment="Stretch"
+                            Click="AoVerResiduos" />
+
+                        <Grid Grid.Row="3" ColumnSpacing="8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="*" />

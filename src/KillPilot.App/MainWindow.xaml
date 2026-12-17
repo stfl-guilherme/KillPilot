@@ -32,7 +32,8 @@
             IsSettingsVisible="False"
             IsBackButtonVisible="Collapsed"
             IsTitleBarAutoPaddingEnabled="False"
-            SelectionChanged="AoMudarSelecao">
+            SelectionChanged="AoMudarSelecao"
+            ItemInvoked="AoInvocarItem">
             <NavigationView.MenuItems>
                 <NavigationViewItem x:Name="ItemProgramas" Content="Programas" Tag="programas" AutomationProperties.Name="Programas">
                     <NavigationViewItem.Icon>

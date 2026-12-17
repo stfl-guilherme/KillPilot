@@ -44,6 +44,14 @@ public sealed partial class ProgramasPage : Page
         ColunaDetalhes.Width = visivel ? new GridLength(300) : new GridLength(0);
     }
 
+    private void AoVerResiduos(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel.Selecionado is { } item)
+        {
+            Frame.Navigate(typeof(ResiduosPage), new ResiduosArgs(item.Programa, ViewModel.TodosOsProgramas));
+        }
+    }
+
     private void AoAlternarDetalhes(object sender, RoutedEventArgs e) => AtualizarPainel();
 
     private void AoMudarBusca(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
