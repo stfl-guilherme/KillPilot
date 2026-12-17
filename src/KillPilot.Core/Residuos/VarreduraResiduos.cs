@@ -106,7 +106,7 @@ public sealed class VarreduraResiduos
         // F1
         if (id.InstallLocation is { } instalacao && PodeEntrar(instalacao))
         {
-            if (F1EmLocalConhecido(instalacao))
+            if (F1EmLocalConhecido(instalacao) && !UltimaPastaEGenerica(instalacao))
             {
                 Adicionar(instalacao, SeloResiduo.Seguro, "F1", "Pasta de instalação do programa");
             }
@@ -199,6 +199,10 @@ public sealed class VarreduraResiduos
     /// (Program Files, ProgramData, AppData...). InstallLocation é texto livre do registro: "D:\Games" ou uma
     /// pasta de projetos não pode virar "Seguro" já marcado.
     /// </summary>
+    /// <summary>F1 cuja última pasta tem nome genérico (Games, Documents, Tools...) vira Verificar.</summary>
+    private static bool UltimaPastaEGenerica(string pasta) =>
+        NomesGenericos.EstaNaLista(Normalizador.Compacto(Normalizador.TokensDoNome(Path.GetFileName(Path.TrimEndingDirectorySeparator(pasta)))));
+
     private bool F1EmLocalConhecido(string instalacao)
     {
         foreach (var (raiz, tipo) in RaizesDeBusca())
@@ -216,7 +220,7 @@ public sealed class VarreduraResiduos
         return false;
     }
 
-    /// <summary>Calcula o tamanho e aplica F10 (inclusive ao F1) e F9 (nunca ao F1).</summary>
+    /// <summary>Calcula o tamanho e aplica F10 e F9 (os dois valem também para o F1).</summary>
     private Residuo AplicarSalvaguardas(Residuo r, CancellationToken ct)
     {
         var tamanho = _arquivos.TamanhoDaPasta(r.Caminho, ct);
@@ -241,11 +245,6 @@ public sealed class VarreduraResiduos
                 Regra = $"{r.Regra}+F10",
                 Motivo = $"{r.Motivo}. Análise incompleta (pasta muito grande ou ilegível)",
             };
-        }
-
-        if (r.Regra == "F1")
-        {
-            return resultado;
         }
 
         if (tamanho > LimiteGrandeBytes && r.Selo != SeloResiduo.Verificar)

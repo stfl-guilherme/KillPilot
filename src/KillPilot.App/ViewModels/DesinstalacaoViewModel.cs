@@ -149,16 +149,18 @@ public sealed partial class DesinstalacaoViewModel : ObservableObject
             if (Simulacao)
             {
                 Relatorio.Add("Simulação: o desinstalador oficial não foi executado.");
-                await Task.Run(() => _fluxo.Remover(Programa, silencioso: false, ct), ct).ConfigureAwait(true); // só guarda a lista de antes
+                await Task.Run(_fluxo.GuardarListaDeAntes, ct); // só guarda a lista de antes: NADA é executado
             }
             else
             {
                 Status = "O desinstalador do programa está aberto. Conclua nele e volte aqui…";
                 var r = await Task.Run(() => _fluxo.Remover(Programa, silencioso: false, ct), ct);
                 Relatorio.Add(r.Mensagem);
-                if (!r.Removido)
+                if (!r.PodeProcurarResiduos)
                 {
-                    ResumoFinal = "O programa continua instalado (o desinstalador foi cancelado ou falhou). Nada foi movido para a quarentena.";
+                    ResumoFinal = r.TempoEsgotado
+                        ? $"{r.Mensagem} Nada foi movido para a quarentena."
+                        : $"{ResultadoDesinstalador.AvisoNaoConcluida}. Nada foi movido para a quarentena.";
                     Passo = PassoDaDesinstalacao.Concluido;
                     return;
                 }

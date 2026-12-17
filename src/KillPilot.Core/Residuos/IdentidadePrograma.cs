@@ -54,7 +54,12 @@ public sealed class IdentidadePrograma
         InstallLocation = !string.IsNullOrWhiteSpace(limpo) && Path.IsPathRooted(limpo) && !EhRaizDeDisco(limpo) && arquivos.PastaExiste(limpo)
             ? Path.TrimEndingDirectorySeparator(limpo)
             : null;
-        PastaDoPrograma = InstallLocation ?? DerivarPasta(exe, ambiente, arquivos, EditorCompacto);
+        // A "pasta do programa" vem SÓ do InstallLocation ou do DisplayIcon (nunca do UninstallString nem do MsiExec),
+        // e só se estiver dentro de Program Files, ProgramData ou AppData.
+        var icone = Comandos.ExtrairExecutavel(programa.IconeExibicao);
+        PastaDoPrograma = InstallLocation is not null && DentroDeRaizConhecida(InstallLocation, ambiente)
+            ? InstallLocation
+            : DerivarPasta(icone, ambiente, arquivos, EditorCompacto);
     }
 
     public ProgramaInstalado Programa { get; }
@@ -69,6 +74,10 @@ public sealed class IdentidadePrograma
 
     /// <summary>Quem monta a varredura troca a pasta por uma versão já filtrada (proteção, raízes, outros programas).</summary>
     internal void RestringirPastaDoPrograma(string? pasta) => PastaDoPrograma = pasta;
+
+    private static bool DentroDeRaizConhecida(string pasta, AmbienteDoSistema ambiente) =>
+        new[] { ambiente.ProgramFiles, ambiente.ProgramFilesX86, ambiente.ProgramData, ambiente.AppDataRoaming, ambiente.AppDataLocal }
+            .Any(raiz => Comandos.EstaDentro(pasta, raiz));
 
     private static bool EhRaizDeDisco(string caminho) =>
         string.Equals(Path.GetPathRoot(caminho)?.TrimEnd('\\'), caminho.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
@@ -163,7 +172,7 @@ public sealed class IdentidadePrograma
 
             // Em "Editor\Programa", a primeira pasta é a do EDITOR (ou um nome genérico): desce mais um nível.
             var compacto = Normalizador.Compacto(Normalizador.TokensDoNome(partes[0]));
-            var ehContenedor = (editorCompacto.Length > 0 && compacto == editorCompacto) || NomesGenericos.EhGenerico(compacto);
+            var ehContenedor = (editorCompacto.Length > 0 && compacto == editorCompacto) || NomesGenericos.EstaNaLista(compacto);
             if (ehContenedor)
             {
                 if (partes.Length < 3)

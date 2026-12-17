@@ -19,9 +19,15 @@ public static class NomesGenericos
         "launcher", "client", "server", "service", "services", "tools", "tool", "helper", "resources", "assets", "support",
         "framework", "runtime", "redist", "redistributable", "driver", "drivers", "system", "install", "installer", "setup",
         "sdk", "crashdumps", "diagnostics", "downloads", "oracle",
+        // Fabricantes e plataformas com vários produtos (2ª revisão externa)
+        "apple", "logitech", "razer", "realtek", "corsair", "asus", "dell", "lenovo", "valve", "ubisoft", "epicgames", "riotgames",
+        "jetbrains", "autodesk", "games", "documents", "users", "default",
     };
 
     public const int TamanhoMinimo = 4;
+
+    /// <summary>Só a lista (sem a regra do tamanho mínimo): "VLC" não é genérico, "Games" é.</summary>
+    public static bool EstaNaLista(string compacto) => Lista.Contains(compacto);
 
     /// <param name="compacto">Forma compacta do nome (ver <see cref="Normalizador.Compacto"/>).</param>
     public static bool EhGenerico(string compacto) =>

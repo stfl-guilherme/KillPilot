@@ -225,16 +225,17 @@ public class VarreduraResiduosTests
     }
 
     [Fact]
-    public void F9_pasta_grande_rebaixa_um_nivel_mas_nao_o_F1()
+    public void F9_pasta_grande_rebaixa_um_nivel_inclusive_o_F1()
     {
         var arquivos = new ArquivosFalsos()
-            .Pasta($@"{PF}\7-Zip", 800 * MB)            // F1: não rebaixa
+            .Pasta($@"{PF}\7-Zip", 800 * MB)            // F1 Seguro → Provável (2ª revisão externa)
             .Pasta(@"C:\ProgramData\7-Zip", 800 * MB)   // F2 Seguro → Provável
             .Pasta($@"{AppData}\7-Zip", 800 * MB);      // F4 Provável → Verificar
 
         var r = Varrer(Programa(), arquivos);
 
-        Assert.Equal(SeloResiduo.Seguro, Achar(r, $@"{PF}\7-Zip")!.Selo);
+        Assert.Equal(SeloResiduo.Provavel, Achar(r, $@"{PF}\7-Zip")!.Selo);
+        Assert.Contains("F9", Achar(r, $@"{PF}\7-Zip")!.Regra);
         Assert.Equal(SeloResiduo.Provavel, Achar(r, @"C:\ProgramData\7-Zip")!.Selo);
         Assert.Equal(SeloResiduo.Verificar, Achar(r, $@"{AppData}\7-Zip")!.Selo);
         Assert.Contains("F9", Achar(r, @"C:\ProgramData\7-Zip")!.Regra);

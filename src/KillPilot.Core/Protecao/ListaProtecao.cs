@@ -91,6 +91,7 @@ public sealed class ListaProtecao
             ambiente.AppDataLocal,
             ambiente.AppDataLocalLow,
             Path.Combine(ambiente.AppDataLocal, "Programs"),
+            Path.Combine(ambiente.ProgramData, "Package Cache"),
             ambiente.MenuIniciarComum,
             ambiente.MenuIniciarUsuario,
             Path.Combine(ambiente.ProgramData, "Microsoft", "Windows", "Start Menu"),

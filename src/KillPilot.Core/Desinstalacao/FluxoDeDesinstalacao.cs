@@ -42,16 +42,29 @@ public sealed class FluxoDeDesinstalacao(
     public ResultadoPonto CriarPonto(ProgramaInstalado programa) =>
         pontos.Criar($"KillPilot: antes de remover {programa.Nome}");
 
+    /// <summary>O resultado do último desinstalador oficial (null: ele não rodou, como na simulação).</summary>
+    public ResultadoDesinstalador? UltimoResultado { get; private set; }
+
+    /// <summary>Só guarda a lista de programas de antes. NÃO executa nada (usado na simulação).</summary>
+    public void GuardarListaDeAntes() => ProgramasAntes = listarInstalados();
+
     /// <summary>Passo 2: guarda a lista atual e roda o desinstalador oficial (com a janela dele, salvo teste).</summary>
     public ResultadoDesinstalador Remover(ProgramaInstalado programa, bool silencioso, CancellationToken ct)
     {
-        ProgramasAntes = listarInstalados();
-        return desinstalador.Executar(programa, silencioso, null, ct);
+        GuardarListaDeAntes();
+        UltimoResultado = desinstalador.Executar(programa, silencioso, null, ct);
+        return UltimoResultado;
     }
 
     /// <summary>Passo 3: procura resíduos usando a lista de antes (o programa já saiu da lista atual).</summary>
+    /// <remarks>
+    /// Se o desinstalador rodou e a desinstalação NÃO parece concluída (a chave Uninstall e o executável continuam lá),
+    /// ou ele estourou o tempo, devolve lista vazia: nada é oferecido e nada é tocado.
+    /// </remarks>
     public IReadOnlyList<Residuo> ProcurarResiduos(ProgramaInstalado programa, CancellationToken ct) =>
-        varredura.Executar(programa, ProgramasAntes, ct);
+        UltimoResultado is { PodeProcurarResiduos: false }
+            ? []
+            : varredura.Executar(programa, ProgramasAntes, ct);
 
     /// <summary>Passo 3 → 4: manda para a quarentena o que o usuário deixou marcado. Um item que falha não impede os outros.</summary>
     public IReadOnlyList<(Residuo Residuo, ResultadoOperacao Resultado)> MoverParaQuarentena(

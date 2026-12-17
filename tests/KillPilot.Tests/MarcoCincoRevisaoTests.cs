@@ -207,3 +207,69 @@ public sealed class MarcoCincoRevisaoTests : IDisposable
         Assert.Equal(ResultadoTipo.Simulado, r[2].Resultado.Tipo); // o terceiro foi tentado apesar das falhas anteriores
     }
 }
+
+/// <summary>2ª revisão externa: raízes, F1 genérico, F9 no F1 e pasta do programa.</summary>
+public class SegundaRevisaoRegrasTests
+{
+    private static readonly AmbienteDoSistema Amb = new(@"C:\Windows", @"C:\Program Files", @"C:\Program Files (x86)", @"C:\ProgramData",
+        @"C:\Users\maria", @"C:\Users\maria\AppData\Roaming", @"C:\Users\maria\AppData\Local");
+
+    private static ProgramaInstalado P(string nome, string? local, string? icone = null, string? desinstalar = null) =>
+        new(nome, nome, "Contoso", "1.0", null, null, local, desinstalar, null, icone, OrigemRegistro.MaquinaPrograma64, @"HKLM\...\" + nome);
+
+    [Theory]
+    [InlineData(@"C:\Program Files\Common Files")]
+    [InlineData(@"C:\Program Files (x86)\Common Files")]
+    [InlineData(@"C:\ProgramData\Package Cache")]
+    [InlineData(@"C:\Users\maria\AppData\Local\Programs")]
+    [InlineData(@"C:\ProgramData\Microsoft\Windows\Start Menu\Programs")]
+    [InlineData(@"C:\Users\maria\AppData\Roaming\Microsoft\Windows\Start Menu\Programs")]
+    public void Raizes_pedidas_na_revisao_sao_protegidas(string caminho) =>
+        Assert.True(new ListaProtecao(Amb).EhCaminhoProtegido(caminho), caminho);
+
+    [Fact]
+    public void Filho_de_Programs_continua_liberado() =>
+        Assert.False(new ListaProtecao(Amb).EhCaminhoProtegido(@"C:\Users\maria\AppData\Local\Programs\Foo"));
+
+    [Theory]
+    [InlineData(@"C:\Program Files\Games")]
+    [InlineData(@"C:\Program Files\Documents")]
+    public void F1_de_pasta_generica_vira_Verificar(string install)
+    {
+        var arquivos = new ArquivosFalsos().Pasta(install);
+        var p = P("Foo", install);
+        var r = new VarreduraResiduos(arquivos, new RegistroFalso(), Amb).Executar(p, [p], TestContext.Current.CancellationToken);
+        Assert.Equal(SeloResiduo.Verificar, r.Single(x => x.Caminho == install).Selo);
+    }
+
+    [Theory]
+    [InlineData("apple")]
+    [InlineData("logitech")]
+    [InlineData("jetbrains")]
+    [InlineData("epicgames")]
+    [InlineData("default")]
+    public void Novos_nomes_genericos(string nome) => Assert.True(NomesGenericos.EstaNaLista(nome));
+
+    [Fact]
+    public void Pasta_do_programa_nunca_vem_do_UninstallString()
+    {
+        var arquivos = new ArquivosFalsos().Pasta(@"C:\Program Files\Foo");
+        var id = new IdentidadePrograma(P("Foo", null, null, @"""C:\Program Files\Foo\unins000.exe"""), Amb, arquivos);
+        Assert.Null(id.PastaDoPrograma);
+    }
+
+    [Fact]
+    public void Pasta_do_programa_vem_do_DisplayIcon_dentro_de_raiz_conhecida()
+    {
+        var arquivos = new ArquivosFalsos().Pasta(@"C:\Program Files\Foo");
+        Assert.Equal(@"C:\Program Files\Foo", new IdentidadePrograma(P("Foo", null, @"C:\Program Files\Foo\foo.exe"), Amb, arquivos).PastaDoPrograma);
+        Assert.Null(new IdentidadePrograma(P("Foo", null, @"D:\Outro\foo.exe"), Amb, new ArquivosFalsos().Pasta(@"D:\Outro")).PastaDoPrograma);
+    }
+
+    [Fact]
+    public void InstallLocation_fora_das_raizes_conhecidas_nao_vira_pasta_do_programa()
+    {
+        var arquivos = new ArquivosFalsos().Pasta(@"D:\Jogos\Foo");
+        Assert.Null(new IdentidadePrograma(P("Foo", @"D:\Jogos\Foo"), Amb, arquivos).PastaDoPrograma);
+    }
+}

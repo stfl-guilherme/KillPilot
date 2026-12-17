@@ -91,7 +91,45 @@ public sealed class DesinstaladorOficialTests : IDisposable
 
         Assert.False(r.Removido);
         Assert.Equal(5, r.CodigoDeSaida);
-        Assert.Contains("ainda aparece como instalado", r.Mensagem);
+        Assert.Contains("a entrada", r.Mensagem);
+        Assert.True(r.PodeProcurarResiduos); // entrada ficou, mas o executável sumiu: dá para procurar resíduos
+    }
+
+    [Fact]
+    public void Chave_e_executavel_ainda_presentes_nao_e_concluida_e_nao_libera_residuos()
+    {
+        var programa = Prog($"\"{Cmd}\" /c exit 0") with { IconeExibicao = Cmd }; // o "executável do programa" (cmd.exe) continua lá
+
+        var r = Criar(() => [programa], esperaSegundos: 1).Executar(programa, silencioso: false, limite: TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+
+        Assert.False(r.Removido);
+        Assert.False(r.PodeProcurarResiduos);
+        Assert.Contains(ResultadoDesinstalador.AvisoNaoConcluida, r.Mensagem);
+    }
+
+    [Fact]
+    public void Espera_a_arvore_inteira_de_processos_do_job()
+    {
+        // O processo principal sai na hora; um filho (start /b) continua ~3 s. O Executar só pode voltar depois do filho.
+        var programa = Prog($"\"{Cmd}\" /c start /b \"\" \"{Cmd}\" /c ping -n 4 127.0.0.1 >nul");
+        var relogio = System.Diagnostics.Stopwatch.StartNew();
+
+        var r = Criar(() => [], esperaSegundos: 1).Executar(programa, silencioso: false, limite: TimeSpan.FromSeconds(60), TestContext.Current.CancellationToken);
+
+        Assert.True(r.Iniciou);
+        Assert.True(relogio.Elapsed >= TimeSpan.FromSeconds(2), $"voltou cedo demais: {relogio.Elapsed}");
+    }
+
+    [Fact]
+    public void Tempo_limite_encerra_o_job_e_avisa_sem_liberar_residuos()
+    {
+        var programa = Prog($"\"{Cmd}\" /c ping -n 30 127.0.0.1 >nul");
+
+        var r = Criar(() => [programa]).Executar(programa, silencioso: false, limite: TimeSpan.FromSeconds(2), TestContext.Current.CancellationToken);
+
+        Assert.True(r.TempoEsgotado);
+        Assert.False(r.PodeProcurarResiduos);
+        Assert.Contains("passou de", r.Mensagem);
     }
 
     [Fact]
