@@ -10,10 +10,32 @@ baixar e usar por conta própria.
 > Ele apaga arquivos e altera o registro do Windows; o uso é por conta e risco
 > de quem baixar.
 
+## O que o app faz
+
+1. **Programas:** lista o que está instalado (filtros Todos, Grandes ≥ 500 MB e Recentes, últimos 30 dias; busca e ordenação).
+2. **Desinstalar em 4 passos:** Confirmar → Remover (cria um ponto de restauração e roda o desinstalador **do próprio programa**,
+   esperando a árvore inteira de processos) → Resíduos (arquivos, pastas e chaves de registro que sobraram, com selo
+   Seguro / Provável / Verificar; só os Seguros vêm marcados) → Concluído.
+3. **Quarentena:** nada é apagado de vez. Pastas vão para uma quarentena no mesmo disco; chaves são exportadas para `.reg`
+   antes. Cada item pode ser **restaurado** em **Histórico e quarentena** (contador de 30 dias; âmbar a partir do dia 7;
+   "Prazo vencido" depois do dia 30). Apagar definitivamente exige marcar "Entendi que não dá para desfazer".
+4. **Configurações:** tema, modo simulação, ponto de restauração e a lista de proteção (somente leitura).
+
+**Segurança em resumo:** modo simulação **ligado por padrão**; uma lista de proteção fixa no código (Windows, System32,
+Program Files, perfis, drivers, componentes da Microsoft, chaves raiz do registro) que a interface não desliga; uma única
+classe faz toda operação destrutiva; log de cada operação em `%ProgramData%\KillPilot\logs`. Detalhes das regras de resíduos
+em [docs/RESIDUOS.md](docs/RESIDUOS.md).
+
 ## Situação
 
-Em desenvolvimento. A primeira versão (V1) ainda não foi lançada. Escopo,
-marcos e critério de pronto estão em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
+V1 em validação final: a remoção real só é liberada depois da aprovação das regras de resíduos e do teste de ponta a ponta no
+Windows Sandbox. Até lá, fora do Sandbox, o app permanece em modo simulação (trava no Core). Escopo, marcos e critério de
+pronto estão em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
+
+### O que a V1 não toca
+
+HKCR, CLSID/COM, serviços, drivers e tarefas agendadas (Serviços e Tarefas ficam para a V1.1). Também não faz seleção em
+lote, mapa de discos, Store nem extensões.
 
 ## Documentação
 
@@ -21,7 +43,8 @@ marcos e critério de pronto estão em [docs/ARQUITETURA.md](docs/ARQUITETURA.md
 - [Listagem de programas (critérios e filtros)](docs/PROGRAMAS.md)
 - [Resíduos: regras de classificação](docs/RESIDUOS.md)
 - [Quarentena e restauração](docs/QUARENTENA.md)
-- [Checklist de teste do marco 5 (Windows Sandbox)](docs/TESTE-V1.md)
+- [Como testar a V1 (host + Windows Sandbox)](docs/TESTE-V1.md)
+- [Resumo das regras de resíduos](docs/RESUMO-REGRAS.md)
 - [Identidade visual](docs/IDENTIDADE-VISUAL.md)
 
 ## Download
@@ -45,7 +68,14 @@ publicado no release.
 O KillPilot roda como administrador, então o Windows também pede confirmação
 (UAC) toda vez que ele abre.
 
-### Limitação: programas instalados só para o usuário
+### Limitações conhecidas
+
+- **TOCTOU na checagem de link/junção:** entre conferir que uma pasta não é link e movê-la há uma janela de milissegundos;
+  exigiria outro processo malicioso já rodando no PC (ver [docs/ARQUITETURA.md](docs/ARQUITETURA.md)).
+- Resíduos só em arquivos/pastas e registro (não serviços nem tarefas).
+- **Programas instalados só para o usuário (HKCU) de outras contas** não são listados.
+
+#### Programas instalados só para o usuário
 
 Programas instalados apenas para um usuário (como o Discord) ficam no `HKCU`.
 Como o app roda como administrador, ele lê o `HKCU` da conta que o elevou. Se
@@ -85,9 +115,14 @@ O .NET SDK é fixado em 10.0.x pelo `global.json` (o Visual Studio 2026 também 
 
 Para gerar o pacote portátil (x64, self-contained): `.\scripts\publicar.ps1`. Para o teste no Windows Sandbox: `.\scripts\sandbox\baixar-instaladores.ps1` e depois `.\scripts\sandbox\abrir-sandbox.ps1` (detalhes em `docs/TESTE-V1.md`).
 
-Testes manuais são feitos sempre em máquina virtual (VirtualBox ou Windows
-Sandbox), nunca na máquina principal. Detalhes em
-[docs/ARQUITETURA.md](docs/ARQUITETURA.md#testes).
+### Como testar
+
+- Suíte: `dotnet run --project tests/KillPilot.Tests` (os testes que usam o executor real pulam com "requer o Windows Sandbox"
+  ou rodam só em pastas `%TEMP%\KillPilotTeste-*` e chaves `KillPilotTeste*`).
+- **Remoção real só no Windows Sandbox, nunca no seu PC.** Roteiro completo em [docs/TESTE-V1.md](docs/TESTE-V1.md):
+  `scripts\host\verificar-host.ps1` (host, como administrador) e `scripts\sandbox\abrir-sandbox.ps1`.
+- Builds Debug trazem os modos `--poc` e `--captura` (só para verificação e capturas de tela); a Release distribuída não os tem.
+- Capturas de tela dos marcos: `docs/capturas/`.
 
 ## Licença
 
