@@ -134,15 +134,21 @@ public sealed partial class OperacoesDestrutivas(
         }
 
         var pastaQuarentena = opcoes.PastaDaQuarentenaNoVolume(raiz);
-        if (!string.Equals(Volumes.IdDoVolume(pastaQuarentena), volumeId, StringComparison.OrdinalIgnoreCase))
+        var erroDeVolume = ExigirQuarentenaNoMesmoVolume(pastaQuarentena, raiz, volumeId);
+        if (erroDeVolume is not null)
         {
-            // Mover entre volumes é copiar + apagar. A quarentena existe por volume justamente para evitar isso.
-            return Registrar(ResultadoTipo.Falhou, $"A quarentena precisa ficar no mesmo disco de {completo}");
+            // Mover entre volumes é copiar + apagar sem controle. Sem quarentena própria no volume do item: recusa.
+            return Registrar(ResultadoTipo.Falhou, $"{erroDeVolume} ({completo})");
         }
 
         if (Simulacao)
         {
             return Registrar(ResultadoTipo.Simulado, $"SIMULAÇÃO: moveria para a quarentena a pasta {completo}");
+        }
+
+        if (PrepararPastaDeDados() is { } falhaDados)
+        {
+            return falhaDados;
         }
 
         var id = Guid.NewGuid();
@@ -203,6 +209,11 @@ public sealed partial class OperacoesDestrutivas(
         if (Simulacao)
         {
             return Registrar(ResultadoTipo.Simulado, $"SIMULAÇÃO: exportaria e apagaria a chave {logico}");
+        }
+
+        if (PrepararPastaDeDados() is { } falhaDados)
+        {
+            return falhaDados;
         }
 
         var id = Guid.NewGuid();
@@ -286,6 +297,11 @@ public sealed partial class OperacoesDestrutivas(
         if (Simulacao)
         {
             return Registrar(ResultadoTipo.Simulado, $"SIMULAÇÃO: guardaria e apagaria o valor {logico} [{nomeValor}]");
+        }
+
+        if (PrepararPastaDeDados() is { } falhaDados)
+        {
+            return falhaDados;
         }
 
         var item = new ItemQuarentena
@@ -648,6 +664,69 @@ public sealed partial class OperacoesDestrutivas(
         if (opcoes.ProtegerPastaDaQuarentena && !DonoEhConfiavel(info))
         {
             throw new IOException("A pasta da quarentena existe, mas o dono dela não é Administradores/SYSTEM.");
+        }
+    }
+
+    /// <summary>
+    /// Achado 9: a quarentena do volume tem de estar MESMO no volume do item. Recusa se ela (ou uma pasta acima,
+    /// até a raiz) for link/junção, ou se o volume real dela for outro. Devolve a mensagem de erro, ou null se está certo.
+    /// </summary>
+    private static string? ExigirQuarentenaNoMesmoVolume(string pastaQuarentena, string raiz, string volumeId)
+    {
+        var atual = Path.TrimEndingDirectorySeparator(Path.GetFullPath(pastaQuarentena));
+        while (atual is not null && !string.Equals(atual + @"\", raiz, StringComparison.OrdinalIgnoreCase)
+               && !string.Equals(atual, Path.TrimEndingDirectorySeparator(raiz), StringComparison.OrdinalIgnoreCase))
+        {
+            if (Directory.Exists(atual) && new DirectoryInfo(atual).Attributes.HasFlag(FileAttributes.ReparsePoint))
+            {
+                return "A pasta da quarentena passa por um link ou junção; ela precisa ficar no mesmo disco do item";
+            }
+
+            atual = Path.GetDirectoryName(atual);
+        }
+
+        var raizDaQuarentena = Volumes.RaizDoCaminho(pastaQuarentena);
+        return raizDaQuarentena is null
+            || !string.Equals(Volumes.IdDoVolume(pastaQuarentena), volumeId, StringComparison.OrdinalIgnoreCase)
+            || !string.Equals(raizDaQuarentena, raiz, StringComparison.OrdinalIgnoreCase)
+            ? "A quarentena precisa ficar no mesmo disco do item"
+            : null;
+    }
+
+    /// <summary>
+    /// Garante a pasta de dados (manifesto, .reg, logs) só para Administradores e SYSTEM. Se já existir com outro dono
+    /// ou for link, recusa; se existir com dono certo, reaplica o ACL (ela pode ter sido criada herdando o de ProgramData).
+    /// Devolve o resultado de falha, ou null se está tudo certo.
+    /// </summary>
+    private ResultadoOperacao? PrepararPastaDeDados()
+    {
+        try
+        {
+            var pasta = opcoes.PastaDeDados;
+            if (Directory.Exists(pasta))
+            {
+                var info = new DirectoryInfo(pasta);
+                if (info.Attributes.HasFlag(FileAttributes.ReparsePoint))
+                {
+                    return Registrar(ResultadoTipo.Falhou, $"A pasta de dados é um link ou junção: {pasta}");
+                }
+
+                if (opcoes.ProtegerPastaDaQuarentena && !DonoEhConfiavel(info))
+                {
+                    return Registrar(ResultadoTipo.Falhou, $"A pasta de dados existe, mas o dono dela não é Administradores/SYSTEM: {pasta}");
+                }
+            }
+
+            if (opcoes.ProtegerPastaDaQuarentena)
+            {
+                executor.ProtegerPastaDeDados(pasta);
+            }
+
+            return null;
+        }
+        catch (Exception ex) when (ErroDeDisco(ex))
+        {
+            return Registrar(ResultadoTipo.Falhou, $"Não foi possível proteger a pasta de dados: {ex.Message}");
         }
     }
 

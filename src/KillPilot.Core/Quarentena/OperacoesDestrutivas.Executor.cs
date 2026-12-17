@@ -22,6 +22,12 @@ public interface IExecutorDestrutivo
     /// </summary>
     void CriarPastaDaQuarentena(string caminho, bool protegida);
 
+    /// <summary>
+    /// Cria (ou, se já existe, reaplica o ACL em) a pasta de dados do app: só Administradores e SYSTEM têm acesso.
+    /// Sem ocultar, para os logs continuarem fáceis de achar.
+    /// </summary>
+    void ProtegerPastaDeDados(string caminho);
+
     void MoverPasta(string origem, string destino);
 
     void ApagarPastaRecursiva(string caminho);
@@ -60,6 +66,25 @@ public sealed partial class OperacoesDestrutivas
                 return;
             }
 
+            var info = new DirectoryInfo(caminho);
+            FileSystemAclExtensions.Create(info, SoAdministradores()); // criada JÁ com o ACL
+            info.Attributes |= FileAttributes.Hidden | FileAttributes.System;
+        }
+
+        public void ProtegerPastaDeDados(string caminho)
+        {
+            var info = new DirectoryInfo(caminho);
+            if (!info.Exists)
+            {
+                FileSystemAclExtensions.Create(info, SoAdministradores());
+                return;
+            }
+
+            info.SetAccessControl(SoAdministradores());
+        }
+
+        private static DirectorySecurity SoAdministradores()
+        {
             var seguranca = new DirectorySecurity();
             seguranca.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
             var heranca = InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit;
@@ -69,9 +94,7 @@ public sealed partial class OperacoesDestrutivas
                     new SecurityIdentifier(sid, null), FileSystemRights.FullControl, heranca, PropagationFlags.None, AccessControlType.Allow));
             }
 
-            var info = new DirectoryInfo(caminho);
-            FileSystemAclExtensions.Create(info, seguranca); // criada JÁ com o ACL
-            info.Attributes |= FileAttributes.Hidden | FileAttributes.System;
+            return seguranca;
         }
 
         public void MoverPasta(string origem, string destino) => Directory.Move(origem, destino);

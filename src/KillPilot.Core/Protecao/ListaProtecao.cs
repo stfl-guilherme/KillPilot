@@ -34,7 +34,7 @@ public sealed class ListaProtecao
         "Windows Media Player", "Windows NT", "Windows Photo Viewer", "Windows Portable Devices",
         "Windows Security", "WindowsPowerShell", "Common Files", "Internet Explorer", "ModifiableWindowsApps",
         "Microsoft Update Health Tools", "dotnet", "PowerShell", "MSBuild", "Reference Assemblies", "Microsoft",
-        "Windows Kits", "NVIDIA Corporation", "Intel", "AMD",
+        "Windows Kits", "NVIDIA Corporation", "Intel", "AMD", "Microsoft SDKs",
     ];
 
     /// <summary>Na raiz de cada disco.</summary>
@@ -331,6 +331,7 @@ public sealed class ListaProtecao
         @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run",
         @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run32",
         @"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run",
+        @"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run32",
     ];
 
     // ---------------------------------------------------------------- utilidades

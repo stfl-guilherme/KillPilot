@@ -160,3 +160,13 @@ passo a passo de teste e as pendências são resumidos no chat.
   passar a ter outros usuários.
 - Licença MIT. O README avisa que o software é fornecido "como está", sem
   garantia, e que o uso é por conta e risco de quem baixar.
+
+## Limitações conhecidas
+
+- **TOCTOU na checagem de link/junção:** o app confere se a pasta (e as de cima) é link/junção e,
+  em seguida, a move. Entre uma coisa e outra, um processo com permissão de escrita ali poderia
+  trocar a pasta por uma junção. A janela é de milissegundos, exige outro processo malicioso rodando
+  no PC e o alvo continua passando pela lista de proteção; por isso é aceito na V1. Não há como
+  fechar isso por completo com `Directory.Move`.
+- Programas só do usuário (HKCU) de **outras** contas do Windows não são listados.
+- Serviços e Tarefas agendadas só entram na V1.1.
