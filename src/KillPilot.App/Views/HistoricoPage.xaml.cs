@@ -18,6 +18,13 @@ public sealed partial class HistoricoPage : Page
     protected override async void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
+#if DEBUG
+        if (e.Parameter is string and "captura")
+        {
+            ViewModel.PrepararParaCaptura();
+            return;
+        }
+#endif
         await ViewModel.CarregarAsync();
     }
 

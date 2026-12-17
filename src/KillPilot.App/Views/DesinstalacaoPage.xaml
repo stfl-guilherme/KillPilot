@@ -19,7 +19,7 @@
                     VerticalAlignment="Top"
                     Checked="AoMarcar"
                     Unchecked="AoMarcar"
-                    AutomationProperties.Name="{x:Bind Item.Caminho}" />
+                    AutomationProperties.Name="{x:Bind Item.NomeAcessivel}" />
                 <Grid Grid.Column="1" VerticalAlignment="Top">
                     <controls:Selo Style="{StaticResource KpSeloSeguroStyle}" Texto="{x:Bind Item.TextoSelo}" Glifo="&#xE73E;" Visibility="{x:Bind Item.EhSeguro}" />
                     <controls:Selo Style="{StaticResource KpSeloProvavelStyle}" Texto="{x:Bind Item.TextoSelo}" Glifo="&#xE7BA;" Visibility="{x:Bind Item.EhProvavel}" />
@@ -50,7 +50,7 @@
 
         <StackPanel Grid.Row="1" Spacing="4">
             <TextBlock Text="{x:Bind ViewModel.NomeDoPrograma}" Style="{StaticResource TitleTextBlockStyle}" TextTrimming="CharacterEllipsis" />
-            <TextBlock Text="{x:Bind ViewModel.TextoDoPasso, Mode=OneWay}" Style="{StaticResource KpLegendaStyle}" />
+            <TextBlock Text="{x:Bind ViewModel.TextoDoPasso, Mode=OneWay}" Style="{StaticResource KpLegendaStyle}" AutomationProperties.LiveSetting="Polite" />
         </StackPanel>
 
         <StackPanel Grid.Row="2" Spacing="8">
@@ -74,8 +74,8 @@
 
             <!-- 2. Remover -->
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" Visibility="{x:Bind ViewModel.NoRemover, Mode=OneWay}">
-                <ProgressRing IsActive="{x:Bind ViewModel.Ocupado, Mode=OneWay}" Width="32" Height="32" />
-                <TextBlock Text="{x:Bind ViewModel.Status, Mode=OneWay}" Style="{StaticResource KpLegendaStyle}" TextWrapping="Wrap" />
+                <ProgressRing IsActive="{x:Bind ViewModel.Ocupado, Mode=OneWay}" Width="32" Height="32" AutomationProperties.Name="Em andamento" />
+                <TextBlock Text="{x:Bind ViewModel.Status, Mode=OneWay}" Style="{StaticResource KpLegendaStyle}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
             </StackPanel>
 
             <!-- 3. Resíduos -->
@@ -89,13 +89,13 @@
                         <Border Style="{StaticResource KpCartaoStyle}">
                             <StackPanel Spacing="4">
                                 <TextBlock Text="Arquivos e pastas" Style="{StaticResource SubtitleTextBlockStyle}" />
-                                <ItemsControl ItemsSource="{x:Bind ViewModel.Arquivos}" ItemTemplate="{StaticResource LinhaMarcavel}" />
+                                <ItemsControl ItemsSource="{x:Bind ViewModel.Arquivos}" ItemTemplate="{StaticResource LinhaMarcavel}" AutomationProperties.Name="Arquivos e pastas encontrados" IsTabStop="False" />
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource KpCartaoStyle}">
                             <StackPanel Spacing="4">
                                 <TextBlock Text="Registro" Style="{StaticResource SubtitleTextBlockStyle}" />
-                                <ItemsControl ItemsSource="{x:Bind ViewModel.Registro}" ItemTemplate="{StaticResource LinhaMarcavel}" />
+                                <ItemsControl ItemsSource="{x:Bind ViewModel.Registro}" ItemTemplate="{StaticResource LinhaMarcavel}" AutomationProperties.Name="Chaves de registro encontradas" IsTabStop="False" />
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -111,7 +111,7 @@
             <Border Style="{StaticResource KpCartaoStyle}" VerticalAlignment="Top" Visibility="{x:Bind ViewModel.NoConcluido, Mode=OneWay}">
                 <StackPanel Spacing="12">
                     <TextBlock Text="Concluído" Style="{StaticResource SubtitleTextBlockStyle}" />
-                    <TextBlock Text="{x:Bind ViewModel.ResumoFinal, Mode=OneWay}" TextWrapping="Wrap" />
+                    <TextBlock Text="{x:Bind ViewModel.ResumoFinal, Mode=OneWay}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
                     <ItemsControl ItemsSource="{x:Bind ViewModel.Relatorio}" />
                     <Button Content="Voltar para Programas" Click="AoVoltar" />
                 </StackPanel>

@@ -16,6 +16,10 @@ public sealed class ItemDaQuarentena(ItemQuarentena item, DateTime agoraUtc)
 
     public string Descricao => Item.Descricao;
 
+    public string NomeRestaurar => $"Restaurar {Programa}: {Descricao}";
+
+    public string NomeApagar => Vencido ? $"Apagar definitivamente (prazo vencido) {Programa}: {Descricao}" : $"Apagar definitivamente {Programa}: {Descricao}";
+
     public bool EmQuarentena => Item.Estado == EstadoItem.EmQuarentena;
 
     public bool DiscoIndisponivel => EmQuarentena && OperacoesDestrutivas.DiscoIndisponivel(Item);
@@ -131,6 +135,34 @@ public sealed partial class HistoricoViewModel : ObservableObject
             Carregando = false;
         }
     }
+
+#if DEBUG
+    /// <summary>Só para capturas de tela (build Debug): itens de exemplo, sem tocar no manifesto real.</summary>
+    internal void PrepararParaCaptura()
+    {
+        var agora = DateTime.UtcNow;
+        ItemQuarentena Novo(string programa, string caminho, int dias, long bytes, string? volume = null) => new()
+        {
+            Id = Guid.NewGuid(), Programa = programa, Regra = "F1", Tipo = TipoItem.Pasta, Estado = EstadoItem.EmQuarentena,
+            DataUtc = agora.AddDays(-dias), CaminhoOriginal = caminho, TamanhoBytes = bytes, VolumeId = volume,
+        };
+        var itens = new[]
+        {
+            Novo("7-Zip 24.08 (x64)", @"C:\Program Files\7-Zip", 3, 5_800_000),
+            Novo("VLC media player", @"C:\Users\maria\AppData\Roaming\vlc", 10, 2_400_000),
+            Novo("Discord", @"D:\Jogos\Discord", 12, 310_000_000, @"\?\Volume{00000000-0000-0000-0000-000000000000}\"),
+            Novo("Notepad++", @"C:\Program Files\Notepad++", 40, 12_000_000),
+        };
+        Itens.Clear();
+        foreach (var i in itens)
+        {
+            Itens.Add(new ItemDaQuarentena(i, agora));
+        }
+
+        Vazio = false;
+        TotalOcupado = $"Ocupado pela quarentena: {FormatadorTamanho.Formatar(PoliticaDaQuarentena.TotalOcupado(itens))} · {itens.Length} item(ns) guardado(s)";
+    }
+#endif
 
     public async Task RestaurarAsync(ItemDaQuarentena linha)
     {

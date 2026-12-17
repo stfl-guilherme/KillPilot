@@ -44,7 +44,7 @@ public sealed partial class CapturaWindow : Window
         switch (nome)
         {
             case "historico":
-                Quadro.Navigate(typeof(HistoricoPage));
+                Quadro.Navigate(typeof(HistoricoPage), "captura");
                 break;
             case "configuracoes":
                 Quadro.Navigate(typeof(ConfiguracoesPage));

@@ -30,7 +30,7 @@
                         <StackPanel Spacing="8">
                             <TextBlock TextWrapping="Wrap" Style="{StaticResource KpLegendaStyle}"
                                        Text="Estas pastas e chaves do registro nunca são movidas nem apagadas. A lista é fixa no código; a interface não consegue mudá-la." />
-                            <ListView ItemsSource="{x:Bind ViewModel.ListaDeProtecao}" SelectionMode="None" MaxHeight="320" />
+                            <ListView ItemsSource="{x:Bind ViewModel.ListaDeProtecao}" SelectionMode="None" MaxHeight="320" AutomationProperties.Name="Lista de proteção" />
                         </StackPanel>
                     </Expander>
                 </StackPanel>

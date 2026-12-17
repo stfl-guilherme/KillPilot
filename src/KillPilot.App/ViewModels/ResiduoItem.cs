@@ -38,6 +38,9 @@ public sealed class ResiduoItem(Residuo residuo)
 
     public Visibility EhVerificar => Residuo.Selo == SeloResiduo.Verificar ? Visibility.Visible : Visibility.Collapsed;
 
+    /// <summary>Nome da caixa de seleção para o leitor de tela: selo + caminho.</summary>
+    public string NomeAcessivel => $"{TextoSelo}: {Caminho}";
+
     /// <summary>Nome lido pelo leitor de tela.</summary>
     public override string ToString() => $"{TextoSelo}: {Caminho}";
 }
