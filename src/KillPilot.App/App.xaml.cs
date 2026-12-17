@@ -54,6 +54,8 @@ public partial class App : Application
             }
         });
 
+#if DEBUG
+        // Modo de captura de tela: só na build Debug (a Release distribuída não o tem).
         var linhaDeCaptura = Array.FindIndex(linha, a => string.Equals(a, CapturaWindow.Argumento, StringComparison.OrdinalIgnoreCase));
         if (linhaDeCaptura >= 0 && linhaDeCaptura + 1 < linha.Length)
         {
@@ -62,6 +64,7 @@ public partial class App : Application
             _janela.Activate();
             return;
         }
+#endif
 
         var modoIsolado = linha.Any(a => string.Equals(a, ArgumentoTestarPontoRestauracao, StringComparison.OrdinalIgnoreCase));
         _janela = modoIsolado ? new TestePontoRestauracaoWindow() : new MainWindow();

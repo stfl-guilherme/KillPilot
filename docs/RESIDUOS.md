@@ -170,3 +170,19 @@ chave `Uninstall`). Nada é removido.
 - Atalhos soltos (`.lnk`) no Menu Iniciar não são considerados; só pastas.
 - A varredura é heurística. O selo **Seguro** não é garantia; por isso tudo vai para a
   quarentena e pode ser restaurado.
+
+## 8. Mudanças da 2ª revisão externa (V1 final)
+
+- **Desinstalação concluída:** depois do desinstalador oficial, se a chave Uninstall e o executável do programa
+  (`DisplayIcon` ou um `.exe` na pasta de instalação) ainda existem, a etapa de resíduos não roda
+  ("A desinstalação não parece ter sido concluída"). Nada é tocado.
+- **Árvore de processos:** o desinstalador roda num Job Object e o app espera todos os processos do job
+  (NSIS, Squirrel). Há tempo-limite (30 min por padrão) com aviso; estourar o tempo encerra o job e não libera resíduos.
+- **Raízes protegidas (só a própria pasta, o conteúdo segue as outras regras):** `Common Files` (Program Files e x86),
+  `ProgramData\Package Cache`, `%LocalAppData%\Programs`, `Start Menu\Programs` (usuário e todos).
+- **F1:** se a última pasta tem nome genérico, vira Verificar. **F9** (mais de 500 MB) também rebaixa o F1.
+- **Pasta do programa:** vem só do `InstallLocation` ou do `DisplayIcon`, e só dentro de Program Files, ProgramData ou AppData.
+  Nunca do `UninstallString` nem do `MsiExec`.
+- **Nomes genéricos novos:** apple, logitech, razer, realtek, corsair, asus, dell, lenovo, valve, ubisoft, epicgames,
+  riotgames, jetbrains, autodesk, games, documents, users, default.
+- **A V1 não toca:** HKCR, CLSID/COM, serviços, drivers nem tarefas agendadas.

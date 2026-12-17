@@ -23,7 +23,7 @@ param()
 $ErrorActionPreference = 'Stop'
 $raiz = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $resultados = Join-Path $raiz 'resultados\host'
-$app = Join-Path $raiz 'artifacts\publish\app\KillPilot.App.exe'
+$app = Join-Path $raiz 'artifacts\ferramentas-debug\app\KillPilot.App.exe'
 $testes = Join-Path $raiz 'artifacts\publish\testes\KillPilot.Tests.exe'
 
 $principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())

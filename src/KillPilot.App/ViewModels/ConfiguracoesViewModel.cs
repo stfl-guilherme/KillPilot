@@ -33,7 +33,19 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
 
     public IReadOnlyList<string> ListaDeProtecao { get; } = new ListaProtecao(AmbienteDoSistema.Atual()).Resumo();
 
-    public string Versao { get; } = typeof(ConfiguracoesViewModel).Assembly.GetName().Version?.ToString(3) ?? "0.1.0";
+    /// <summary>A versão informada ao publicar (a mesma do nome do .zip do publicar.ps1), sem o hash do commit que o SDK anexa.</summary>
+    public string Versao { get; } = LerVersao();
+
+    public string TextoDaVersao => $"KillPilot {Versao}";
+
+    private static string LerVersao()
+    {
+        var assembly = typeof(ConfiguracoesViewModel).Assembly;
+        var info = (System.Reflection.AssemblyInformationalVersionAttribute?)Attribute.GetCustomAttribute(assembly, typeof(System.Reflection.AssemblyInformationalVersionAttribute));
+        var texto = info?.InformationalVersion ?? assembly.GetName().Version?.ToString(3) ?? "desconhecida";
+        var mais = texto.IndexOf('+', StringComparison.Ordinal);
+        return mais >= 0 ? texto[..mais] : texto;
+    }
 
     partial void OnCriarPontoChanged(bool value)
     {

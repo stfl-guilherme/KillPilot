@@ -10,7 +10,8 @@
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="KillPilot.Tests" />
-    <InternalsVisibleTo Include="KillPilot.App" />
+    <!-- O app só enxerga os internals (escopo de teste e o modo poc) na build Debug; na Release só o projeto de testes. -->
+    <InternalsVisibleTo Include="KillPilot.App" Condition="'$(Configuration)' == 'Debug'" />
   </ItemGroup>
 
 </Project>

@@ -39,7 +39,7 @@
             <Border Style="{StaticResource KpCartaoStyle}">
                 <StackPanel Spacing="6">
                     <TextBlock Text="Sobre" Style="{StaticResource SubtitleTextBlockStyle}" />
-                    <TextBlock Text="{x:Bind ViewModel.Versao}" />
+                    <TextBlock Text="{x:Bind ViewModel.TextoDaVersao}" />
                     <TextBlock Text="KillPilot, licença MIT. Projeto pessoal e gratuito." />
                     <TextBlock TextWrapping="Wrap" Style="{StaticResource KpLegendaStyle}"
                                Text="Fornecido como está, sem garantia de qualquer tipo. O uso é por conta e risco de quem usa." />

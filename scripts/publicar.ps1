@@ -42,6 +42,16 @@ dotnet publish (Join-Path $raiz 'src\KillPilot.App\KillPilot.App.csproj') `
     -o $pastaApp
 if ($LASTEXITCODE -ne 0) { throw 'O publish do app falhou.' }
 
+# Build Debug do app, SÓ para o scripts\host\verificar-host.ps1 (tem --poc). Fica fora do zip da release.
+$pastaDebug = Join-Path $raiz 'artifacts\ferramentas-debug\app'
+if (Test-Path (Split-Path $pastaDebug)) { Remove-Item (Split-Path $pastaDebug) -Recurse -Force }
+New-Item -ItemType Directory -Force $pastaDebug | Out-Null
+Write-Host '1b/3 Publicando o app em Debug (só para o verificar-host, fora do zip)...' -ForegroundColor Cyan
+dotnet publish (Join-Path $raiz 'src\KillPilot.App\KillPilot.App.csproj') `
+    -c Debug -r win-x64 --self-contained true -p:PublishReadyToRun=false -p:DebugType=none -p:Version=$Versao `
+    -o $pastaDebug
+if ($LASTEXITCODE -ne 0) { throw 'O publish Debug do app falhou.' }
+
 if (-not $SemTestes) {
     Write-Host '2/3 Publicando os testes...' -ForegroundColor Cyan
     dotnet publish (Join-Path $raiz 'tests\KillPilot.Tests\KillPilot.Tests.csproj') `

@@ -29,10 +29,13 @@ internal static class ModoSemJanela
             return null;
         }
 
+#if DEBUG
+        // A PoC (cria e apaga chaves KillPilotTeste) só existe na build Debug: a Release distribuída não a tem.
         if (Tem(args, ArgumentoPoc))
         {
             return Poc(saida);
         }
+#endif
 
         if (Tem(args, App.ArgumentoTestarPontoRestauracao))
         {
@@ -42,6 +45,7 @@ internal static class ModoSemJanela
         return null;
     }
 
+#if DEBUG
     private static int Poc(string saida)
     {
         var opcoes = new OpcoesQuarentena { PastaDeDados = Path.Combine(new OpcoesQuarentena().PastaDeDados, "poc") };
@@ -63,6 +67,7 @@ internal static class ModoSemJanela
         });
         return relatorio.Passou ? 0 : 1;
     }
+#endif
 
     private static int Ponto(string saida)
     {
