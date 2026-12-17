@@ -63,6 +63,11 @@ permissões ou configurações do repositório no GitHub.
 5. Nenhuma remoção real antes de a restauração funcionar.
 6. Ponto de restauração via WMI; tratar falha (proteção desligada × limite de frequência).
 7. Log de cada operação em arquivo de texto.
+8. Qualquer contorno de mecanismo de segurança ou de exigência do app
+   (RunAsInvoker, pular testes, desligar simulação, rodar fora da VM/Sandbox,
+   ignorar a lista de proteção etc.) deve ser declarado explicitamente no relato
+   da tarefa, com o motivo. Contornos nunca podem ser usados em testes que
+   validam remoção, quarentena ou restauração.
 
 ## Escopo da V1
 
