@@ -28,7 +28,7 @@ public sealed partial class TestePontoRestauracaoWindow : Window
         var servico = new PontoDeRestauracao(new RestauracaoWmi(), log); // simulado: nunca cria ponto fora do fluxo protegido pela trava
 #endif
 
-        log.Info("Modo --testar-ponto-restauracao iniciado (só cria o ponto; não varre nem remove nada).");
+        log.Info("Modo de teste do ponto de restauração iniciado (só cria o ponto; não varre nem remove nada).");
         var resultado = await Task.Run(() => servico.Criar("KillPilot: teste do ponto de restauração"));
 
         Anel.IsActive = false;
