@@ -20,7 +20,32 @@ public class PoliticaDaQuarentenaTests
     public void Texto_do_contador_e_limitado_a_30()
     {
         Assert.Equal("Dia 3 de 30", PoliticaDaQuarentena.TextoDoContador(Com(3), Agora));
-        Assert.Equal("Dia 30 de 30", PoliticaDaQuarentena.TextoDoContador(Com(45), Agora));
+        Assert.Equal("Dia 29 de 30", PoliticaDaQuarentena.TextoDoContador(Com(29), Agora));
+    }
+
+    [Theory]
+    [InlineData(29, false)]
+    [InlineData(30, true)]
+    [InlineData(45, true)]
+    public void Depois_do_dia_30_o_prazo_esta_vencido(int dias, bool vencido)
+    {
+        Assert.Equal(vencido, PoliticaDaQuarentena.Vencido(Com(dias), Agora));
+        if (vencido)
+        {
+            Assert.Equal("Prazo vencido", PoliticaDaQuarentena.TextoDoContador(Com(dias), Agora));
+        }
+    }
+
+    [Fact]
+    public void Total_ocupado_soma_so_o_que_esta_em_quarentena()
+    {
+        var itens = new[]
+        {
+            new ItemQuarentena { Estado = EstadoItem.EmQuarentena, TamanhoBytes = 100 },
+            new ItemQuarentena { Estado = EstadoItem.EmQuarentena, TamanhoBytes = null },
+            new ItemQuarentena { Estado = EstadoItem.Restaurado, TamanhoBytes = 999 },
+        };
+        Assert.Equal(100, PoliticaDaQuarentena.TotalOcupado(itens));
     }
 
     [Fact]

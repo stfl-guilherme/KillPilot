@@ -21,6 +21,8 @@ public sealed partial class HistoricoPage : Page
         await ViewModel.CarregarAsync();
     }
 
+    private async void AoTentarDeNovo(object sender, RoutedEventArgs e) => await ViewModel.CarregarAsync();
+
     private async void AoRestaurar(object sender, RoutedEventArgs e)
     {
         if (((FrameworkElement)sender).Tag is ItemDaQuarentena linha)

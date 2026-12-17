@@ -26,8 +26,10 @@
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top" Visibility="{x:Bind Acoes}">
                     <Button Content="Restaurar" IsEnabled="{x:Bind PodeRestaurar}" Click="AoRestaurar" Tag="{x:Bind}"
                             AutomationProperties.Name="Restaurar" />
-                    <Button Content="Apagar definitivamente" Click="AoApagar" Tag="{x:Bind}"
+                    <Button Content="Apagar definitivamente" Click="AoApagar" Tag="{x:Bind}" Visibility="{x:Bind ApagarNormal}"
                             AutomationProperties.Name="Apagar definitivamente" />
+                    <Button Content="Apagar definitivamente" Click="AoApagar" Tag="{x:Bind}" Visibility="{x:Bind ApagarEmDestaque}"
+                            Style="{StaticResource AccentButtonStyle}" AutomationProperties.Name="Apagar definitivamente (prazo vencido)" />
                 </StackPanel>
             </Grid>
         </DataTemplate>
@@ -43,12 +45,17 @@
         <StackPanel Spacing="4">
             <TextBlock Text="Histórico e quarentena" Style="{StaticResource TitleTextBlockStyle}" />
             <TextBlock Text="Nada é apagado de vez: os itens ficam aqui por 30 dias e dá para restaurar cada um." Style="{StaticResource KpLegendaStyle}" />
+            <TextBlock Text="{x:Bind ViewModel.TotalOcupado, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" />
         </StackPanel>
 
         <StackPanel Grid.Row="1" Spacing="8">
             <InfoBar IsOpen="{x:Bind ViewModel.TemMensagem, Mode=TwoWay}" Message="{x:Bind ViewModel.Mensagem, Mode=OneWay}"
                      Severity="Informational" />
-            <InfoBar IsOpen="{x:Bind ViewModel.TemErro, Mode=OneWay}" IsClosable="False" Severity="Error" Title="Erro" Message="{x:Bind ViewModel.Erro, Mode=OneWay}" />
+            <InfoBar IsOpen="{x:Bind ViewModel.TemErro, Mode=OneWay}" IsClosable="False" Severity="Error" Title="Erro" Message="{x:Bind ViewModel.Erro, Mode=OneWay}">
+                <InfoBar.ActionButton>
+                    <Button Content="Tentar de novo" Click="AoTentarDeNovo" />
+                </InfoBar.ActionButton>
+            </InfoBar>
         </StackPanel>
 
         <ScrollViewer Grid.Row="2">

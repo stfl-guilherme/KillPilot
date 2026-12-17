@@ -44,6 +44,12 @@ public sealed class ItemDaQuarentena(ItemQuarentena item, DateTime agoraUtc)
         _ => "Em andamento",
     };
 
+    private bool Vencido => EmQuarentena && PoliticaDaQuarentena.Vencido(Item, agoraUtc);
+
+    public Visibility ApagarNormal => Vencido ? Visibility.Collapsed : Visibility.Visible;
+
+    public Visibility ApagarEmDestaque => Vencido ? Visibility.Visible : Visibility.Collapsed;
+
     private bool Alerta => EmQuarentena && PoliticaDaQuarentena.EmAlerta(Item, agoraUtc);
 
     public Visibility ContadorAmbar => Alerta ? Visibility.Visible : Visibility.Collapsed;
@@ -68,6 +74,9 @@ public sealed partial class HistoricoViewModel : ObservableObject
     public bool TemItens => !Vazio;
 
     partial void OnVazioChanged(bool value) => OnPropertyChanged(nameof(TemItens));
+
+    [ObservableProperty]
+    public partial string TotalOcupado { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial bool Carregando { get; set; }
@@ -109,6 +118,9 @@ public sealed partial class HistoricoViewModel : ObservableObject
             }
 
             Vazio = Itens.Count == 0;
+            TotalOcupado = Vazio
+                ? string.Empty
+                : $"Ocupado pela quarentena: {FormatadorTamanho.Formatar(PoliticaDaQuarentena.TotalOcupado(itens.Select(i => i.Item)))} · {itens.Count(i => i.EmQuarentena)} item(ns) guardado(s)";
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or InvalidDataException)
         {
