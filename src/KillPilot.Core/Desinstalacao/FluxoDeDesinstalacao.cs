@@ -1,0 +1,61 @@
+using KillPilot.Core.Programas;
+using KillPilot.Core.Quarentena;
+using KillPilot.Core.Residuos;
+using KillPilot.Core.Restauracao;
+
+namespace KillPilot.Core.Desinstalacao;
+
+/// <summary>
+/// Os 4 passos da desinstalação (Confirmar → Remover → Resíduos → Concluído) como chamadas separadas, para a
+/// interface conduzir passo a passo. Aqui não há remoção própria: o desinstalador oficial remove o programa e
+/// tudo o que o KillPilot apaga passa pela classe única <see cref="OperacoesDestrutivas"/>.
+/// </summary>
+public sealed class FluxoDeDesinstalacao(
+    PontoDeRestauracao pontos,
+    DesinstaladorOficial desinstalador,
+    VarreduraResiduos varredura,
+    OperacoesDestrutivas operacoes,
+    Func<IReadOnlyList<ProgramaInstalado>> listarInstalados)
+{
+    /// <summary>Lista de programas de ANTES da remoção: a varredura precisa saber quem são os "outros".</summary>
+    public IReadOnlyList<ProgramaInstalado> ProgramasAntes { get; private set; } = [];
+
+    /// <summary>Passo 1 → 2: cria o ponto de restauração. A interface trata os dois tipos de falha com diálogo.</summary>
+    public ResultadoPonto CriarPonto(ProgramaInstalado programa) =>
+        pontos.Criar($"KillPilot: antes de remover {programa.Nome}");
+
+    /// <summary>Passo 2: guarda a lista atual e roda o desinstalador oficial (com a janela dele, salvo teste).</summary>
+    public ResultadoDesinstalador Remover(ProgramaInstalado programa, bool silencioso, CancellationToken ct)
+    {
+        ProgramasAntes = listarInstalados();
+        return desinstalador.Executar(programa, silencioso, null, ct);
+    }
+
+    /// <summary>Passo 3: procura resíduos usando a lista de antes (o programa já saiu da lista atual).</summary>
+    public IReadOnlyList<Residuo> ProcurarResiduos(ProgramaInstalado programa, CancellationToken ct) =>
+        varredura.Executar(programa, ProgramasAntes, ct);
+
+    /// <summary>Passo 3 → 4: manda para a quarentena o que o usuário deixou marcado. Um item que falha não impede os outros.</summary>
+    public IReadOnlyList<(Residuo Residuo, ResultadoOperacao Resultado)> MoverParaQuarentena(
+        ProgramaInstalado programa, IEnumerable<Residuo> marcados)
+    {
+        var saida = new List<(Residuo, ResultadoOperacao)>();
+        foreach (var r in marcados)
+        {
+            var resultado = r.Tipo switch
+            {
+                TipoResiduo.Pasta => operacoes.MoverPastaParaQuarentena(r.Caminho, programa.Nome, r.Regra, r.TamanhoBytes),
+                TipoResiduo.ChaveRegistro when r.Chave is not null => operacoes.ApagarChaveParaQuarentena(r.Chave, programa.Nome, r.Regra),
+                TipoResiduo.ValorRegistro when r.Chave is not null && r.NomeValor is not null =>
+                    operacoes.ApagarValorParaQuarentena(r.Chave, r.NomeValor, programa.Nome, r.Regra),
+                _ => null,
+            };
+            if (resultado is not null)
+            {
+                saida.Add((r, resultado));
+            }
+        }
+
+        return saida;
+    }
+}
