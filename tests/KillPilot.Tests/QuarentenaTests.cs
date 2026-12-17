@@ -281,11 +281,10 @@ public sealed class QuarentenaTests : IDisposable
     public void Pasta_da_quarentena_e_oculta_de_sistema_e_so_para_administradores()
     {
         using var identidade = WindowsIdentity.GetCurrent();
-        if (!new WindowsPrincipal(identidade).IsInRole(WindowsBuiltInRole.Administrator))
-        {
-            // O ACL tira o acesso de quem não é administrador (inclusive para limpar o teste).
-            return;
-        }
+        var ehAdministrador = new WindowsPrincipal(identidade).IsInRole(WindowsBuiltInRole.Administrator);
+
+        // Skip explícito: aparece como "ignorado" no resultado, nunca como aprovado.
+        Assert.SkipUnless(ehAdministrador, "requer administrador");
 
         var opcoes = new OpcoesQuarentena
         {

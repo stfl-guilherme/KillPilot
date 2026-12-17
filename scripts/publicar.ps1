@@ -1,0 +1,62 @@
+<#
+.SYNOPSIS
+  Gera o pacote portátil do KillPilot (x64, self-contained, não empacotado) para copiar para a VM.
+
+.DESCRIPTION
+  Saída em artifacts\:
+    publish\app\      o app (KillPilot.App.exe) com o Windows App SDK e o .NET dentro
+    publish\testes\   os testes como executável (para rodar na VM, inclusive o de ACL como administrador)
+    KillPilot-<versao>.zip    as duas pastas juntas
+    KillPilot-<versao>.zip.sha256
+
+  Não precisa de SDK nem de .NET na VM.
+
+.EXAMPLE
+  .\scripts\publicar.ps1
+  .\scripts\publicar.ps1 -Versao 0.1.0-vm
+#>
+[CmdletBinding()]
+param(
+    [string]$Versao = (Get-Date -Format 'yyyyMMdd-HHmm'),
+    [string]$Configuracao = 'Release',
+    [switch]$SemTestes
+)
+
+$ErrorActionPreference = 'Stop'
+$raiz = Split-Path -Parent $PSScriptRoot
+$saida = Join-Path $raiz 'artifacts'
+$pastaApp = Join-Path $saida 'publish\app'
+$pastaTestes = Join-Path $saida 'publish\testes'
+$zip = Join-Path $saida "KillPilot-$Versao.zip"
+
+Write-Host "Versão do pacote: $Versao" -ForegroundColor Cyan
+
+# Limpa só a saída anterior (artifacts\ está no .gitignore).
+if (Test-Path $saida) { Remove-Item $saida -Recurse -Force }
+New-Item -ItemType Directory -Force $pastaApp | Out-Null
+
+Write-Host '1/3 Publicando o app...' -ForegroundColor Cyan
+dotnet publish (Join-Path $raiz 'src\KillPilot.App\KillPilot.App.csproj') `
+    -c $Configuracao -r win-x64 --self-contained true `
+    -p:PublishReadyToRun=false -p:DebugType=none -p:Version=$Versao `
+    -o $pastaApp
+if ($LASTEXITCODE -ne 0) { throw 'O publish do app falhou.' }
+
+if (-not $SemTestes) {
+    Write-Host '2/3 Publicando os testes...' -ForegroundColor Cyan
+    dotnet publish (Join-Path $raiz 'tests\KillPilot.Tests\KillPilot.Tests.csproj') `
+        -c $Configuracao -r win-x64 --self-contained true -p:DebugType=none `
+        -o $pastaTestes
+    if ($LASTEXITCODE -ne 0) { throw 'O publish dos testes falhou.' }
+}
+
+Write-Host '3/3 Compactando...' -ForegroundColor Cyan
+Compress-Archive -Path (Join-Path $saida 'publish\*') -DestinationPath $zip -CompressionLevel Optimal
+$hash = (Get-FileHash $zip -Algorithm SHA256).Hash
+"$hash  $(Split-Path $zip -Leaf)" | Set-Content "$zip.sha256" -Encoding ascii
+
+$tamanho = '{0:N1} MB' -f ((Get-Item $zip).Length / 1MB)
+Write-Host ''
+Write-Host "Pronto: $zip ($tamanho)" -ForegroundColor Green
+Write-Host "SHA-256: $hash"
+Write-Host 'Copie o .zip para a VM, extraia e rode publish\app\KillPilot.App.exe.'

@@ -33,7 +33,7 @@ public sealed class ListaProtecao
         "WindowsApps", "Windows Defender", "Windows Defender Advanced Threat Protection", "Windows Mail",
         "Windows Media Player", "Windows NT", "Windows Photo Viewer", "Windows Portable Devices",
         "Windows Security", "WindowsPowerShell", "Common Files", "Internet Explorer", "ModifiableWindowsApps",
-        "Microsoft Update Health Tools", "dotnet", "MSBuild", "Reference Assemblies", "Microsoft",
+        "Microsoft Update Health Tools", "dotnet", "PowerShell", "MSBuild", "Reference Assemblies", "Microsoft",
     ];
 
     /// <summary>Na raiz de cada disco.</summary>

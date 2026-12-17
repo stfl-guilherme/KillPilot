@@ -82,6 +82,42 @@ public class ListaProtecaoTests
     public void Caminho_liberado(string caminho) =>
         Assert.False(Lista.EhCaminhoProtegido(caminho), $"deveria estar liberado: '{caminho}'");
 
+    // Componentes pedidos pelo dono do projeto, nas duas raízes de Program Files.
+    [Theory]
+    [InlineData(@"Common Files\Microsoft Shared")]
+    [InlineData(@"Common Files\Microsoft Shared\ink")]
+    [InlineData(@"Common Files\System")]
+    [InlineData(@"Common Files\System\ado")]
+    [InlineData(@"dotnet")]
+    [InlineData(@"dotnet\shared\Microsoft.NETCore.App")]
+    [InlineData(@"PowerShell")]
+    [InlineData(@"PowerShell\7")]
+    [InlineData(@"WindowsPowerShell\Modules")]
+    [InlineData(@"Reference Assemblies\Microsoft")]
+    [InlineData(@"MSBuild\Microsoft")]
+    [InlineData(@"Internet Explorer")]
+    [InlineData(@"Microsoft\Edge")]
+    [InlineData(@"Microsoft\Edge\Application")]
+    [InlineData(@"Microsoft\EdgeCore")]
+    [InlineData(@"Microsoft\EdgeWebView\Application")]
+    public void Componentes_da_Microsoft_sao_protegidos_nas_duas_raizes_de_Program_Files(string relativo)
+    {
+        Assert.True(Lista.EhCaminhoProtegido(@"C:\Program Files\" + relativo), @"C:\Program Files\" + relativo);
+        Assert.True(Lista.EhCaminhoProtegido(@"C:\Program Files (x86)\" + relativo), @"C:\Program Files (x86)\" + relativo);
+    }
+
+    [Theory]
+    [InlineData(@"Microsoft Visual Studio")]
+    [InlineData(@"Microsoft Office Tools")]
+    [InlineData(@"PowerShellTools")]
+    [InlineData(@"Dotnetty")]
+    [InlineData(@"Common Files Extras")]
+    public void Pastas_de_nome_parecido_nao_sao_protegidas(string relativo)
+    {
+        Assert.False(Lista.EhCaminhoProtegido(@"C:\Program Files\" + relativo), relativo);
+        Assert.False(Lista.EhCaminhoProtegido(@"C:\Program Files (x86)\" + relativo), relativo);
+    }
+
     [Theory]
     [InlineData(RaizRegistro.LocalMachine, VisaoRegistro.Visao64, @"SOFTWARE")]
     [InlineData(RaizRegistro.LocalMachine, VisaoRegistro.Visao64, @"SYSTEM")]

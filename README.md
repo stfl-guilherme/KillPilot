@@ -21,6 +21,7 @@ marcos e critério de pronto estão em [docs/ARQUITETURA.md](docs/ARQUITETURA.md
 - [Listagem de programas (critérios e filtros)](docs/PROGRAMAS.md)
 - [Resíduos: regras de classificação](docs/RESIDUOS.md)
 - [Quarentena e restauração](docs/QUARENTENA.md)
+- [Checklist de teste do marco 5 (VM)](docs/TESTE-MARCO-5.md)
 - [Identidade visual](docs/IDENTIDADE-VISUAL.md)
 
 ## Download
@@ -81,6 +82,8 @@ dotnet run --project tests/KillPilot.Tests
 ```
 
 O .NET SDK é fixado em 10.0.x pelo `global.json` (o Visual Studio 2026 também instala o .NET 11).
+
+Para gerar o pacote portátil (x64, self-contained) e copiá-lo para a VM: `.\scripts\publicar.ps1`.
 
 Testes manuais são feitos sempre em máquina virtual (VirtualBox ou Windows
 Sandbox), nunca na máquina principal. Detalhes em
