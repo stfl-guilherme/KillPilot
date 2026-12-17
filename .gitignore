@@ -42,4 +42,4 @@ Desktop.ini
 .claude/settings.local.json
 
 # Teste no Windows Sandbox (instaladores e resultados ficam fora do git)
-sandbox/
+/sandbox/

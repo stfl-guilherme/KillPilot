@@ -1,0 +1,47 @@
+<!--
+  MODELO do Windows Sandbox do KillPilot. Não abra este arquivo direto: o .wsb exige caminhos
+  ABSOLUTOS do host, então use  .\scripts\sandbox\abrir-sandbox.ps1  (ele troca __RAIZ__ pela pasta
+  do repositório e __REDE__ por Default/Disable, e salva o resultado em sandbox\killpilot-teste.wsb).
+
+  Pastas no Sandbox:
+    C:\KillPilotEntrada\instaladores  SOMENTE LEITURA  (sandbox\instaladores)
+    C:\KillPilotEntrada\pacote        SOMENTE LEITURA  (artifacts: o .zip do publicar.ps1 e o .sha256)
+    C:\KillPilotEntrada\scripts       SOMENTE LEITURA  (scripts\sandbox)
+    C:\KillPilotResultados            GRAVÁVEL         (sandbox\resultados, fora do git)
+
+  AVISO: ao fechar o Sandbox, TUDO dentro dele é apagado. Só o que estiver em C:\KillPilotResultados
+  (pasta gravável) sobrevive. Rode COPIAR-RESULTADOS na área de trabalho antes de fechar.
+-->
+<Configuration>
+  <VGpu>Enable</VGpu>
+  <Networking>__REDE__</Networking>
+  <AudioInput>Disable</AudioInput>
+  <VideoInput>Disable</VideoInput>
+  <PrinterRedirection>Disable</PrinterRedirection>
+  <MemoryInMB>4096</MemoryInMB>
+  <MappedFolders>
+    <MappedFolder>
+      <HostFolder>__RAIZ__\sandbox\instaladores</HostFolder>
+      <SandboxFolder>C:\KillPilotEntrada\instaladores</SandboxFolder>
+      <ReadOnly>true</ReadOnly>
+    </MappedFolder>
+    <MappedFolder>
+      <HostFolder>__RAIZ__\artifacts</HostFolder>
+      <SandboxFolder>C:\KillPilotEntrada\pacote</SandboxFolder>
+      <ReadOnly>true</ReadOnly>
+    </MappedFolder>
+    <MappedFolder>
+      <HostFolder>__RAIZ__\scripts\sandbox</HostFolder>
+      <SandboxFolder>C:\KillPilotEntrada\scripts</SandboxFolder>
+      <ReadOnly>true</ReadOnly>
+    </MappedFolder>
+    <MappedFolder>
+      <HostFolder>__RAIZ__\sandbox\resultados</HostFolder>
+      <SandboxFolder>C:\KillPilotResultados</SandboxFolder>
+      <ReadOnly>false</ReadOnly>
+    </MappedFolder>
+  </MappedFolders>
+  <LogonCommand>
+    <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\KillPilotEntrada\scripts\preparar-no-sandbox.ps1</Command>
+  </LogonCommand>
+</Configuration>
